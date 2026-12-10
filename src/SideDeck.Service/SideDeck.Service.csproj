@@ -12,7 +12,7 @@
     <Product>SideDeck</Product>
     <AssemblyTitle>SideDeck</AssemblyTitle>
     <Description>Dashboard dei sensori del PC per tablet e browser</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +28,8 @@
 
   <ItemGroup>
     <Content Update="Layouts\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- I testi, un file per lingua: gli stessi che Vite mette nelle pagine. -->
+    <Content Include="..\..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

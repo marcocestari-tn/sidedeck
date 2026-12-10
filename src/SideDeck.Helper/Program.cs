@@ -91,9 +91,9 @@ static async Task Listen(NamedPipeClientStream pipe)
     {
         try
         {
-            var error = !PlayerCommand.Known(command) ? "Comando non valido."
+            var error = !PlayerCommand.Known(command) ? Texts.T("helper.invalidCommand")
                 : command == PlayerCommand.Open ? Actions.OpenPlayer()
-                : NowPlaying.Send(PlayerCommand.App, command!, position) ? null : "Spotify non ha accettato il comando.";
+                : NowPlaying.Send(PlayerCommand.App, command!, position) ? null : Texts.T("helper.spotifyRefused");
             await Reply(n, error);
             // Il tempo che il riproduttore lo dica a Windows, poi si guarda subito com'è andata (e ancora poco dopo,
             // per chi ci mette di più).
@@ -116,7 +116,7 @@ static async Task Listen(NamedPipeClientStream pipe)
         {
             var site = SiteIcon.IsSite(target);
             var image = site ? await SiteIcon.Png(target) : AppIcon.Png(target);
-            var missing = site ? "Da questo sito non sono riuscito a prendere un'icona." : "Per questo programma Windows non ha un'icona da mostrare.";
+            var missing = site ? Texts.T("helper.icon.site") : Texts.T("helper.icon.app");
             await Reply(n, image is null ? missing : null, image is null ? null : Convert.ToBase64String(image));
         }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
@@ -132,6 +132,13 @@ static async Task Listen(NamedPipeClientStream pipe)
         try
         {
             using var doc = JsonDocument.Parse(line);
+            // Il servizio dice in che lingua sono i testi (al collegamento e a ogni cambio): vale per i messaggi
+            // che tornano all'editor e per il menu dell'icona. Solo una delle lingue che ci sono.
+            if (doc.RootElement.TryGetProperty("lang", out var lang))
+            {
+                if (lang.ValueKind == JsonValueKind.String) Texts.Language = lang.GetString()!;
+                continue;
+            }
             n = doc.RootElement.GetProperty("n").GetInt32();
             if (doc.RootElement.TryGetProperty("icon", out var icon))
             {
@@ -154,21 +161,21 @@ static async Task Listen(NamedPipeClientStream pipe)
             {
                 // Il widget «Volume» porta il volume a un livello. Si fa qui, in fila con le altre richieste: mentre
                 // si trascina la barra ne arrivano molte, e vanno eseguite nell'ordine in cui sono arrivate.
-                error = VolumeCommand.Level(volume) is { } level ? PcAudio.SetLevel(level) : "Livello non valido.";
+                error = VolumeCommand.Level(volume) is { } level ? PcAudio.SetLevel(level) : Texts.T("helper.invalidLevel");
                 StateWatch.Look();
                 await Reply(n, error);
                 continue;
             }
             // Si ricontrolla tutto anche qui: si esegue solo un'azione scritta come previsto.
             var action = ButtonAction.Parse(doc.RootElement.GetProperty("action"));
-            error = action is null ? "Azione non valida." : Actions.Run(action);
+            error = action is null ? Texts.T("helper.invalidAction") : Actions.Run(action);
             // Un comando multimediale può aver cambiato uno stato che i tasti mostrano (muto, microfono): il tempo
             // che Windows lo registri, e si guarda subito com'è andata.
             if (action?.Kind == ButtonAction.Media) _ = Task.Run(StateWatch.LookSoon);
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
-            error = "Richiesta non valida.";
+            error = Texts.T("helper.invalidRequest");
         }
         await Reply(n, error);
     }
@@ -245,7 +252,7 @@ static class Actions
         ButtonAction.Media => action.Key == PcState.MicMute ? PcAudio.ToggleMic() : Press([], KeyCodes.Media(action.Key!)!.Value),
         ButtonAction.Shortcut => Press(action.Mods!.Select(m => KeyCodes.Mod(m)!.Value).ToArray(), KeyCodes.Key(action.Key!)!.Value),
         ButtonAction.Open => Open(action.Target!, action.Args),
-        _ => "Questa azione non si esegue sul PC.",
+        _ => Texts.T("helper.notOnPc"),
     };
 
     /// <summary>Preme i modificatori, il tasto, e li rilascia in ordine inverso: come sulla tastiera.</summary>
@@ -258,7 +265,7 @@ static class Actions
         foreach (var m in mods.Reverse()) inputs.Add(Native.Key(m, up: true));
 
         var sent = Native.SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<Native.INPUT>());
-        return sent == inputs.Count ? null : "Windows non ha accettato i tasti (schermo bloccato?).";
+        return sent == inputs.Count ? null : Texts.T("helper.keysRefused");
     }
 
     /// <summary>Apre il riproduttore del widget «Spotify», se è chiuso.</summary>
@@ -268,7 +275,7 @@ static class Actions
     {
         // «Copia come percorso» di Esplora file mette le virgolette: qui non servono.
         target = Environment.ExpandEnvironmentVariables(target.Trim().Trim('"'));
-        if (target.Length == 0) return "Non è indicato cosa aprire.";
+        if (target.Length == 0) return Texts.T("helper.noTarget");
         try
         {
             // Come un doppio clic o «Esegui» di Windows: programmi, file, cartelle, indirizzi web.
@@ -280,7 +287,7 @@ static class Actions
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
         {
-            return $"Non si è aperto «{target}»: {ex.Message}";
+            return Texts.T("helper.openFailed", ("target", target), ("why", ex.Message));
         }
     }
 }

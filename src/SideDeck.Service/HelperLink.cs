@@ -18,7 +18,7 @@ namespace SideDeck.Service;
 public sealed class HelperLink : BackgroundService
 {
     /// <summary>Il motivo dato quando non c'è nessun programma di supporto collegato.</summary>
-    public const string NoHelper = "Il programma di supporto di SideDeck non è in esecuzione.";
+    public static string NoHelper => Texts.T("service.helper.notRunning");
 
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
@@ -71,7 +71,7 @@ public sealed class HelperLink : BackgroundService
     public async Task<(byte[]? Png, string? Error)> Icon(string target)
     {
         var reply = await Ask(n => new { n, icon = target }, seconds: 12);
-        return (reply.Png, reply.Png is null ? reply.Error ?? "Per questo programma Windows non ha un'icona." : null);
+        return (reply.Png, reply.Png is null ? reply.Error ?? Texts.T("service.helper.noIcon") : null);
     }
 
     /// <summary>
@@ -125,6 +125,35 @@ public sealed class HelperLink : BackgroundService
     private (int Level, Action<string> Failed)? _volumeWanted;
     private bool _volumeBusy;
 
+    /// <summary>
+    /// Dice ai programmi di supporto in che lingua sono i testi: i loro messaggi tornano all'editor, e il menu
+    /// della loro icona va scritto nella stessa lingua. Lo si chiama a ogni cambio; chi si collega lo sente subito.
+    /// </summary>
+    public void TellLanguage()
+    {
+        foreach (var peer in _peers.Values) _ = Tell(peer, new { lang = Texts.Language });
+    }
+
+    /// <summary>Una riga che non aspetta risposta.</summary>
+    private static async Task Tell(Peer peer, object message)
+    {
+        try
+        {
+            var line = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message, Wire) + "\n");
+            await peer.Writing.WaitAsync();
+            try
+            {
+                await peer.Pipe.WriteAsync(line);
+                await peer.Pipe.FlushAsync();
+            }
+            finally
+            {
+                peer.Writing.Release();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { /* se n'è andato */ }
+    }
+
     private async Task<Reply> Ask(Func<int, object> request, int seconds = 4)
     {
         if (Pick() is not { } peer) return new Reply(NoHelper);
@@ -148,7 +177,7 @@ public sealed class HelperLink : BackgroundService
         }
         catch (TimeoutException)
         {
-            return new Reply("Il programma di supporto non ha risposto in tempo.");
+            return new Reply(Texts.T("service.helper.timeout"));
         }
         catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
         {
@@ -233,6 +262,7 @@ public sealed class HelperLink : BackgroundService
         var peer = new Peer(pipe, session, Interlocked.Increment(ref _order));
         _peers[id] = peer;
         _log.LogInformation("Programma di supporto collegato (sessione {Session})", session);
+        _ = Tell(peer, new { lang = Texts.Language });
         try
         {
             // Dall'altra parte c'è un programma dell'utente: ci si aspetta solo «richiesta n: fatto / non fatto /

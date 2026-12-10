@@ -43,12 +43,12 @@ public class WatchService extends Service {
         wifi.acquire();
 
         NotificationManager notes = getSystemService(NotificationManager.class);
-        notes.createNotificationChannel(new NotificationChannel("watch", "Collegamento con il PC", NotificationManager.IMPORTANCE_LOW));
+        notes.createNotificationChannel(new NotificationChannel("watch", getString(R.string.channel), NotificationManager.IMPORTANCE_LOW));
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         startForeground(1, new Notification.Builder(this, "watch")
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .setContentTitle("SideDeck")
-                .setContentText("Aspetta il PC: riaccende lo schermo quando torna.")
+                .setContentText(getString(R.string.waiting))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .build());

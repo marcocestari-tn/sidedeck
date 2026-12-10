@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import type { WidgetDef } from '../lib/layout';
   import { REFUSAL, flip, live, type PagerAsk } from '../lib/live.svelte';
   import Icon from './Icon.svelte';
@@ -33,9 +34,9 @@
 
 <div class="card glass pager" class:refused={!!refused}>
   <div class="body">
-    {@render key('prev', 'back', 'Pagina prima')}
-    <span class="name" class:told={!!refused}>{refused ? REFUSAL[refused] : w.title || 'Cambio pagina'}</span>
-    {@render key('next', 'forward', 'Pagina dopo')}
+    {@render key('prev', 'back', tr('widget.pager.prev'))}
+    <span class="name" class:told={!!refused}>{refused ? REFUSAL[refused] : w.title || tr('type.pager.label')}</span>
+    {@render key('next', 'forward', tr('widget.pager.next'))}
   </div>
 </div>
 

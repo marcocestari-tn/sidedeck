@@ -4,7 +4,8 @@ namespace SideDeck.Service;
 
 /// <summary>Impostazioni scelte dall'utente dalla finestra «Impostazioni» dell'editor, uguali per tutti i dispositivi.</summary>
 /// <param name="IdleScreen">Quando il PC non risponde, sul dispositivo compare un orologio al posto dei widget fermi.</param>
-public sealed record Prefs(bool IdleScreen = true);
+/// <param name="Language">La lingua dei testi, uno dei file di <c>locales</c>; senza, quella di Windows (vedi <see cref="Texts.Default"/>).</param>
+public sealed record Prefs(bool IdleScreen = true, string? Language = null);
 
 /// <summary>Conserva le impostazioni in prefs.json nella cartella dati. Se il file manca o è rovinato valgono quelle di fabbrica.</summary>
 public sealed class PrefsStore

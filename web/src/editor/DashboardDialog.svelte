@@ -7,6 +7,7 @@
   import Section from './ui/Section.svelte';
   import Setting from './ui/Setting.svelte';
   import Switch from './ui/Switch.svelte';
+  import { tr } from '../lib/i18n';
 
   // «Personalizza dashboard»: la dashboard di un dispositivo per intero. Nome, verso dello schermo, vibrazione al
   // tocco, griglia, spazi e ritorno a quella predefinita.
@@ -37,12 +38,12 @@
     const n = Math.round(Number(el.value));
     if (!Number.isFinite(n) || n < 1 || n > GRID_MAX) {
       el.value = String(doc.grid[key]);
-      say(`Per la griglia vanno bene da 1 a ${GRID_MAX} blocchi.`);
+      say(tr('editor.dashboard.gridRange', { max: GRID_MAX }));
       return;
     }
     if (n === doc.grid[key]) return;
     const moved = applyGrid(doc, key === 'cols' ? n : doc.grid.cols, key === 'rows' ? n : doc.grid.rows);
-    if (moved > 0) say(moved === 1 ? `1 widget non ci sta più: lo trovi nell'appoggio.` : `${moved} widget non ci stanno più: li trovi nell'appoggio.`);
+    if (moved > 0) say(tr('editor.dashboard.moved', { count: moved }));
   }
 
   function setOrientation(value: string) {
@@ -61,8 +62,7 @@
     doc.grid.gap = g.gap;
     doc.grid.padding = g.padding;
     const moved = applyGrid(doc, g.cols, g.rows);
-    const grid = `Griglia a ${g.cols} × ${g.rows} blocchi.`;
-    say(moved === 0 ? grid : moved === 1 ? `${grid} 1 widget non ci sta più: lo trovi nell'appoggio.` : `${grid} ${moved} widget non ci stanno più: li trovi nell'appoggio.`);
+    say(moved === 0 ? tr('editor.dashboard.fitted', { cols: g.cols, rows: g.rows }) : tr('editor.dashboard.fittedMoved', { cols: g.cols, rows: g.rows, count: moved }));
   }
 
   /** Griglia più fitta o meno fitta senza spostare niente: i widget restano identici sullo schermo. */
@@ -70,14 +70,14 @@
     if (finer ? !canDouble(doc) : !canHalve(doc)) return;
     if (finer) doubleGrid(doc);
     else halveGrid(doc);
-    say(`Griglia a ${doc.grid.cols} × ${doc.grid.rows} blocchi: i widget sono rimasti dov'erano.`);
+    say(tr('editor.dashboard.rescaled', { cols: doc.grid.cols, rows: doc.grid.rows }));
   }
 
   function setSpacing(key: 'gap' | 'padding', el: HTMLInputElement) {
     const n = Math.round(Number(el.value));
     if (!Number.isFinite(n) || n < 0 || n > 64) {
       el.value = String(doc.grid[key]);
-      say('Vanno bene da 0 a 64 pixel.');
+      say(tr('editor.dashboard.spacingRange'));
       return;
     }
     if (n === doc.grid[key]) return;
@@ -85,81 +85,79 @@
   }
 </script>
 
-<Dialog title={`Dashboard di «${owner.name}»`} {onclose}>
+<Dialog title={tr('editor.dashboard.title', { name: owner.name })} {onclose}>
 <Section>
   <div class="cols">
-    <Field label="Nome">
-      <input class="ui-input" type="text" bind:value={doc.name} placeholder="Senza nome" />
+    <Field label={tr('editor.dashboard.name')}>
+      <input class="ui-input" type="text" bind:value={doc.name} placeholder={tr('editor.dashboard.namePlaceholder')} />
     </Field>
-    <Field label="Verso dello schermo">
+    <Field label={tr('editor.dashboard.orientation')}>
       <select class="ui-input" value={doc.orientation ?? ''} onchange={(e) => setOrientation(e.currentTarget.value)}>
-        <option value="">Segue il dispositivo</option>
-        <option value="landscape">Orizzontale</option>
-        <option value="portrait">Verticale</option>
+        <option value="">{tr('editor.dashboard.orientationAuto')}</option>
+        <option value="landscape">{tr('editor.dashboard.orientationLandscape')}</option>
+        <option value="portrait">{tr('editor.dashboard.orientationPortrait')}</option>
       </select>
     </Field>
   </div>
   {#if doc.orientation}
     <p class="ui-hint">
-      Resta in {doc.orientation === 'portrait' ? 'verticale' : 'orizzontale'} anche ruotando il dispositivo, dove il dispositivo lo permette; l'anteprima qui è in quel verso.
+      {doc.orientation === 'portrait' ? tr('editor.dashboard.orientationHintPortrait') : tr('editor.dashboard.orientationHintLandscape')}
     </p>
   {/if}
 </Section>
 
-<Section title="Pulsanti">
-  <Setting title="Vibrazione al tocco">
+<Section title={tr('editor.dashboard.buttons')}>
+  <Setting title={tr('editor.dashboard.haptics')}>
     {#snippet control()}
-      <Switch checked={!!doc.haptics} label="Vibrazione al tocco dei pulsanti" onchange={setHaptics} />
+      <Switch checked={!!doc.haptics} label={tr('editor.dashboard.hapticsLabel')} onchange={setHaptics} />
     {/snippet}
-    Quando tocchi un pulsante il dispositivo fa una piccola vibrazione; ne fa due se il PC non riesce a eseguirlo. La fanno i telefoni e i
-    tablet Android che hanno la vibrazione accesa: sugli altri dispositivi non cambia niente.
+    {tr('editor.dashboard.hapticsHint')}
   </Setting>
 </Section>
 
-<Section title="Griglia">
+<Section title={tr('editor.dashboard.grid')}>
   {#if misfit(doc.grid, screen)}
     {@const g = fitGrid(doc.grid, screen)}
     <p class="ui-hint warn">
-      Su questo schermo ({screen.w} × {screen.h}) i blocchi di questa griglia vengono molto {screen.h > screen.w ? 'stretti e alti' : 'larghi e bassi'}: è
-      fatta per uno schermo nell'altro verso.
+      {screen.h > screen.w ? tr('editor.dashboard.misfitTall', { w: screen.w, h: screen.h }) : tr('editor.dashboard.misfitWide', { w: screen.w, h: screen.h })}
     </p>
-    <Button variant="primary" wide onclick={fit}>Adatta la griglia allo schermo: {g.cols} × {g.rows}</Button>
+    <Button variant="primary" wide onclick={fit}>{tr('editor.dashboard.fit', { cols: g.cols, rows: g.rows })}</Button>
   {/if}
   <div class="cols">
-    <Field label="Colonne">
+    <Field label={tr('editor.dashboard.cols')}>
       <input class="ui-input" type="number" min="1" max={GRID_MAX} value={doc.grid.cols} onchange={(e) => setGrid('cols', e.currentTarget)} />
     </Field>
-    <Field label="Righe">
+    <Field label={tr('editor.dashboard.rows')}>
       <input class="ui-input" type="number" min="1" max={GRID_MAX} value={doc.grid.rows} onchange={(e) => setGrid('rows', e.currentTarget)} />
     </Field>
   </div>
   <div class="cols">
-    <Button disabled={!canDouble(doc)} onclick={() => rescaleGrid(true)} title="Il doppio dei blocchi: ogni widget resta identico, ma si sposta e si ridimensiona a mezzi passi">Griglia più fitta</Button>
-    <Button disabled={!canHalve(doc)} onclick={() => rescaleGrid(false)} title="La metà dei blocchi: si può solo se nessun widget è su un mezzo passo">Griglia meno fitta</Button>
+    <Button disabled={!canDouble(doc)} onclick={() => rescaleGrid(true)} title={tr('editor.dashboard.finerTitle')}>{tr('editor.dashboard.finer')}</Button>
+    <Button disabled={!canHalve(doc)} onclick={() => rescaleGrid(false)} title={tr('editor.dashboard.coarserTitle')}>{tr('editor.dashboard.coarser')}</Button>
   </div>
-  <p class="ui-hint">La griglia e gli spazi sono gli stessi per tutte le pagine. Con più blocchi i widget si spostano e si ridimensionano a passi più piccoli. «Più fitta» e «meno fitta» lasciano tutto com'è sullo schermo; cambiando i numeri a mano i widget restano negli stessi blocchi e quindi cambiano misura.</p>
+  <p class="ui-hint">{tr('editor.dashboard.gridHint')}</p>
 </Section>
 
-<Section title="Spazi">
+<Section title={tr('editor.dashboard.spacing')}>
   <div class="cols">
-    <Field label="Spazio tra i widget (px)">
+    <Field label={tr('editor.dashboard.gap')}>
       <input class="ui-input" type="number" min="0" max="64" value={doc.grid.gap} onchange={(e) => setSpacing('gap', e.currentTarget)} />
     </Field>
-    <Field label="Margine dal bordo (px)">
+    <Field label={tr('editor.dashboard.padding')}>
       <input class="ui-input" type="number" min="0" max="64" value={doc.grid.padding} onchange={(e) => setSpacing('padding', e.currentTarget)} />
     </Field>
   </div>
 </Section>
 
-<Section title="Dashboard predefinita">
+<Section title={tr('editor.dashboard.defaultSection')}>
   {#if confirmReset}
-    <p class="ui-hint">La dashboard attuale viene sostituita da quella predefinita e non si recupera: per tenerla, salva prima un backup (Impostazioni, scheda «Backup»).</p>
+    <p class="ui-hint">{tr('editor.dashboard.resetHint')}</p>
     <div class="cols">
-      <Button variant="danger" onclick={() => { confirmReset = false; onreset(); }}>Sì, ripristina</Button>
-      <Button onclick={() => (confirmReset = false)}>No</Button>
+      <Button variant="danger" onclick={() => { confirmReset = false; onreset(); }}>{tr('editor.dashboard.resetYes')}</Button>
+      <Button onclick={() => (confirmReset = false)}>{tr('editor.dashboard.resetNo')}</Button>
     </div>
   {:else}
-    <Button icon="reset" wide onclick={() => (confirmReset = true)}>Ripristina la dashboard predefinita</Button>
+    <Button icon="reset" wide onclick={() => (confirmReset = true)}>{tr('editor.dashboard.reset')}</Button>
   {/if}
 </Section>
 </Dialog>

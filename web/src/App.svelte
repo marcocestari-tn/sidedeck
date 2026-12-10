@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { live, connect } from './lib/live.svelte';
+  import { tr } from './lib/i18n';
   import Pages from './Pages.svelte';
   import Pair from './Pair.svelte';
   import Idle from './Idle.svelte';
@@ -22,13 +23,15 @@
 
   const banner = $derived(
     live.status === 'connecting'
-      ? 'Collegamento al PC…'
+      ? tr('app.connecting')
       : live.status === 'starting'
-        ? 'Avvio dei sensori sul PC…'
+        ? tr('app.starting')
         : live.status === 'offline'
-          ? 'PC non raggiungibile, nuovo tentativo in corso…'
+          ? tr('app.offline')
           : live.status === 'error'
-            ? `Errore dei sensori: ${live.error ?? 'sconosciuto'}`
+            ? live.error === null
+              ? tr('app.sensorErrorUnknown')
+              : tr('app.sensorError', { error: live.error })
             : null,
   );
 
@@ -182,10 +185,10 @@
   {:else if started}
     <div class="controls" class:hidden={!controls}>
       {#if live.status === 'live' && !live.driverFull}
-        <span class="chip">▲ Sensori limitati: servono driver PawnIO e permessi di amministratore</span>
+        <span class="chip">{tr('app.limitedSensors')}</span>
       {/if}
       {#if canFullscreen}
-        <button class="fs" onclick={toggleFullscreen} aria-label={fullscreen ? 'Esci da schermo intero' : 'Schermo intero'}>
+        <button class="fs" onclick={toggleFullscreen} aria-label={fullscreen ? tr('app.fullscreenExit') : tr('app.fullscreen')}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             {#if fullscreen}
               <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
@@ -198,11 +201,11 @@
     </div>
   {:else}
     <div class="start">
-      <button class="go" onclick={start}>Avvia</button>
+      <button class="go" onclick={start}>{tr('app.start')}</button>
       <p>
-        {canFullscreen ? 'Apre la dashboard a schermo intero.' : 'Su questo dispositivo lo schermo intero non è disponibile dal browser.'}
+        {canFullscreen ? tr('app.startHint') : tr('app.noFullscreen')}
         {#if !canWakeLock}
-          <br />Per tenere lo schermo sempre acceso usa l'impostazione del dispositivo.
+          <br />{tr('app.keepAwake')}
         {/if}
       </p>
     </div>

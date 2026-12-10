@@ -26,18 +26,21 @@ function Run([string]$exe, [string[]]$arguments) {
 }
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
-$res = Join-Path $out 'res'; $classes = Join-Path $out 'classes'; $dex = Join-Path $out 'dex'
-New-Item -ItemType Directory -Force (Join-Path $res 'mipmap'), $classes, $dex | Out-Null
+$res = Join-Path $out 'res'; $classes = Join-Path $out 'classes'; $dex = Join-Path $out 'dex'; $gen = Join-Path $out 'gen'
+New-Item -ItemType Directory -Force (Join-Path $res 'mipmap'), $classes, $dex, $gen | Out-Null
+
+# I testi, una cartella per lingua (values = inglese, values-it = italiano...): l'app segue la lingua del dispositivo.
+Copy-Item (Join-Path $here 'res\*') $res -Recurse
 
 # L'icona è quella del sito, la stessa della dashboard.
 Copy-Item (Join-Path $root 'web\public\icon-192.png') (Join-Path $res 'mipmap\icon.png')
 
 # Risorse e manifest -> un pacchetto ancora senza codice.
 Run (Join-Path $tools.FullName 'aapt2.exe') @('compile', '--dir', $res, '-o', (Join-Path $out 'res.zip'))
-Run (Join-Path $tools.FullName 'aapt2.exe') @('link', '-o', (Join-Path $out 'base.apk'), '-I', $android, '--manifest', (Join-Path $here 'AndroidManifest.xml'), (Join-Path $out 'res.zip'))
+Run (Join-Path $tools.FullName 'aapt2.exe') @('link', '-o', (Join-Path $out 'base.apk'), '-I', $android, '--manifest', (Join-Path $here 'AndroidManifest.xml'), '--java', $gen, (Join-Path $out 'res.zip'))
 
 # Java -> classi -> il formato di Android.
-$sources = Get-ChildItem (Join-Path $here 'src') -Recurse -Filter *.java | ForEach-Object FullName
+$sources = @(Get-ChildItem (Join-Path $here 'src') -Recurse -Filter *.java | ForEach-Object FullName) + @(Get-ChildItem $gen -Recurse -Filter *.java | ForEach-Object FullName)
 Run $javac (@('-encoding', 'UTF-8', '-source', '11', '-target', '11', '-Xlint:-options', '-classpath', $android, '-d', $classes) + $sources)
 $compiled = Get-ChildItem $classes -Recurse -Filter *.class | ForEach-Object FullName
 Run $java (@('-cp', (Join-Path $tools.FullName 'lib\d8.jar'), 'com.android.tools.r8.D8', '--release', '--min-api', '26', '--lib', $android, '--output', $dex) + $compiled)

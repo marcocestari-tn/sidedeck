@@ -11,9 +11,11 @@ Gratuito, open source, senza account e senza cloud. Tutto resta sulla rete di ca
 
 *[Read it in English](README.md)*
 
+![Una scrivania in 3D: un tablet accanto al computer mostra la dashboard, e un telefono vicino alla tastiera ne sfoglia le pagine](docs/media/sidedeck-desk-it.gif)
+
 ![Un tablet con la dashboard di SideDeck: indicatori di processore, scheda video e memoria, orologio, rete e carico per thread](docs/media/tablet.png)
 
-▶ [Guarda il video](docs/media/sidedeck-promo-it.mp4)
+▶ [Guarda il video](docs/media/sidedeck-promo-it.mp4) · [l'editor in un minuto](docs/media/sidedeck-editor-it.mp4) · [la scena della scrivania come video](docs/media/sidedeck-desk-it.mp4)
 
 ## Cosa fa
 
@@ -49,8 +51,15 @@ Gratuito, open source, senza account e senza cloud. Tutto resta sulla rete di ca
 - Una dashboard per dispositivo, ognuna con le sue pagine, la sua griglia e il suo verso. Un appoggio a lato
   tiene i widget che non stai usando.
 - Backup e ripristino di tutto in un solo file.
+- **Italiano e inglese** già pronti, da scegliere nelle impostazioni; una lingua nuova è un file JSON (vedi
+  [Lingue](#lingue)).
 
-![L'editor di SideDeck: anteprima del dispositivo, appoggio dei widget e pannello del widget scelto](docs/media/editor.png)
+![L'editor di SideDeck: anteprima del dispositivo, appoggio dei widget e pannello del widget scelto](docs/media/editor-it.png)
+
+L'editor vero al lavoro: ci si guarda intorno, si costruisce una dashboard da zero, si aggiungono un sensore e
+una pagina, si cambia lingua ([come video](docs/media/sidedeck-editor-it.mp4)).
+
+![Una ripresa dell'editor: un indicatore viene trascinato su una griglia vuota, gli si aggiunge un sensore, seguono altri widget e una seconda pagina, poi cambia la lingua](docs/media/sidedeck-editor-it.gif)
 
 **Qualunque dispositivo, niente da installare**
 
@@ -89,7 +98,7 @@ PawnIO (vedi [third_party/pawnio/README.md](third_party/pawnio/README.md): non f
 repository), poi:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.0.0.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.0.exe
 ```
 
 L'installer va eseguito come amministratore. Installa il servizio Windows `SideDeck`, registra il programma
@@ -127,10 +136,33 @@ altri va firmata con una chiave tua.
 | `src/SideDeck.Service` | Il servizio Windows (ASP.NET Core, .NET 8): sensori, storico, dashboard, abbinamento, HTTP e WebSocket. |
 | `src/SideDeck.Helper` | Un piccolo programma nella sessione dell'utente: preme i tasti, apre i programmi, legge e comanda musica e audio. Mai elevato. |
 | `web` | Dashboard ed editor: Svelte 5, Vite, TypeScript. |
+| `locales` | Tutti i testi dell'interfaccia, un file JSON per lingua. |
 | `android` | Il guscio Android facoltativo (Java, senza librerie). |
 | `tools/installer` | Lo script di Inno Setup. |
 
 [AGENTS.md](AGENTS.md) è la mappa completa del codice e delle regole che il progetto segue.
+
+## Lingue
+
+SideDeck parla **italiano e inglese**. La lingua si sceglie nell'editor (**Impostazioni → Schermo → Lingua**)
+e vale per l'editor, per le dashboard di tutti i dispositivi e per l'icona accanto all'orologio di Windows;
+finché non la scegli segue la lingua di Windows. I titoli e i nomi che hai scritto tu non cambiano mai.
+
+Ogni testo sta in un file per lingua, [`locales/it.json`](locales/it.json) e
+[`locales/en.json`](locales/en.json): JSON a più livelli, con i `{segnaposto}` tra graffe, letto allo stesso
+modo dalle pagine, dal servizio e dal programma di supporto. **Per aggiungere una lingua:**
+
+1. Copia `locales/en.json` in `locales/<codice>.json` (`de.json`, `ja.json`, `pt-BR.json`…) e traduci i
+   valori. In `"$language"` metti il nome della lingua scritto nella lingua stessa. Lascia come sono le
+   chiavi, i `{segnaposto}` e i segni `<b>`/`<a1>`. Un testo con le forme `one`/`other` è un plurale: usa le
+   forme che servono alla tua lingua (`zero`, `one`, `two`, `few`, `many`, `other`).
+2. Lancia `node tools/check-locales.mjs`: elenca quello che manca o non coincide con il file inglese. Quello
+   che lasci fuori si vede in inglese.
+3. Compila (vedi sopra), avvia un'istanza di prova e scegli la tua lingua nelle impostazioni.
+4. Apri una pull request con quel solo file.
+
+In più, se vuoi: l'app Android segue la lingua del dispositivo e tiene i suoi pochi testi in
+`android/res/values-<codice>/strings.xml`; l'installer ha i suoi messaggi in `tools/installer/SideDeck.iss`.
 
 ## Il modello di sicurezza, in breve
 
@@ -150,7 +182,6 @@ Hai trovato un problema? Vedi [SECURITY.md](SECURITY.md).
 
 ## Limiti noti
 
-- L'interfaccia è **solo in italiano**. Le traduzioni sono benvenute.
 - Solo Windows sul lato PC; l'installer non è firmato.
 - I sensori completi vogliono il driver PawnIO e un servizio che gira da amministratore (quello installato lo
   fa).

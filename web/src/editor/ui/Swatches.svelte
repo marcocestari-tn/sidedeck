@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../../lib/i18n';
   import { PALETTE } from '../../lib/thresholds';
 
   // La scelta di un colore, uguale ovunque: i colori proposti e, in fondo, «Altro…» per uno qualsiasi.
@@ -9,7 +10,7 @@
     onpick,
     ondone,
     onclear,
-    clearLabel = 'Nessun colore',
+    clearLabel = tr('editor.ui.noColour'),
   }: {
     /** Il colore scelto (#rrggbb), se c'è. */
     value: string | undefined;
@@ -41,9 +42,9 @@
       }}
     ></button>
   {/each}
-  <label class="custom" title="Un altro colore">
+  <label class="custom" title={tr('editor.ui.customColourHint')}>
     <input type="color" value={value ?? '#338ced'} oninput={(e) => onpick(e.currentTarget.value)} />
-    <span>Altro…</span>
+    <span>{tr('editor.ui.customColour')}</span>
   </label>
 </div>
 

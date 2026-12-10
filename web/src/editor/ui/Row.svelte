@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext } from 'svelte';
+  import { tr } from '../../lib/i18n';
   import type { Threshold } from '../../lib/layout';
   import Glyph, { type GlyphName } from './Glyph.svelte';
   import Chips from './Chips.svelte';
@@ -25,7 +26,7 @@
     onmain,
     mainTitle,
     onremove,
-    removeLabel = 'Togli',
+    removeLabel = tr('editor.ui.remove'),
     action,
   }: {
     name: string;
@@ -59,7 +60,7 @@
 
 <li class="row ui-box" class:active class:warn>
   {#if list?.movable}
-    <button class="grip" aria-label="Sposta {name}: trascina, oppure usa freccia su e freccia giù" title="Trascina per spostare">
+    <button class="grip" aria-label={tr('editor.ui.moveLabel', { name })} title={tr('editor.ui.moveHint')}>
       <Glyph name="grip" size={14} stroke={2.6} />
     </button>
   {/if}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts of the Android shell, in English: the language of every device that has no folder of its own
+     (values-it, values-de, ...). The app follows the language of the device, as Android apps do. -->
+<resources>
+    <string name="searching">Looking for SideDeck on the network…</string>
+    <string name="not_found_title">Can\'t find SideDeck</string>
+    <string name="not_found_message">The PC must be on, on the same network, and with “Local network access” turned on in the SideDeck settings. If everything is in place you can type its address here: it is the one the editor shows in “Pair a device”.</string>
+    <string name="search_again">Search again</string>
+    <string name="open">Open</string>
+    <string name="channel">Connection with the PC</string>
+    <string name="waiting">Waiting for the PC: turns the screen back on when it returns.</string>
+</resources>

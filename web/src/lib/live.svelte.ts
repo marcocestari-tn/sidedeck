@@ -1,6 +1,7 @@
 // Collegamento al servizio sul PC: catalogo sensori, ultimo campione e storico.
 
 import type { Layout, WidgetDef } from './layout';
+import { follow, tr } from './i18n';
 
 export type SensorInfo = { id: string; name: string; hw: string; type: string };
 export type Motion = 'auto' | 'on' | 'off';
@@ -9,7 +10,7 @@ export type Status = 'connecting' | 'starting' | 'live' | 'offline' | 'error' | 
 /** Perché un tocco non ha avuto effetto sul PC. */
 export type Refusal = 'offline' | 'helper' | 'failed';
 /** Come lo si dice, in due parole, sul widget toccato. */
-export const REFUSAL: Record<Refusal, string> = { offline: 'PC non collegato', helper: 'PC non pronto', failed: 'Non riuscito' };
+export const REFUSAL: Record<Refusal, string> = { offline: tr('refusal.offline'), helper: tr('refusal.helper'), failed: tr('common.failed') };
 
 /** Cosa sta suonando il riproduttore del PC (Spotify), per il widget «Spotify». I tempi sono in secondi. */
 export type Player = {
@@ -280,6 +281,7 @@ function applySettings(s: any) {
   if (!s || typeof s !== 'object') return;
   live.motion = s.motion === 'on' || s.motion === 'off' ? s.motion : 'auto';
   live.idleScreen = s.idleScreen !== false;
+  follow(s.language);
 }
 
 function handle(msg: any) {
@@ -398,6 +400,7 @@ async function sessionOk(): Promise<boolean | null> {
     const res = await fetch('/api/session', { cache: 'no-store' });
     if (!res.ok) return null;
     const body = await res.json();
+    follow(body.language);
     applySettings(body.settings);
     return body.paired === true;
   } catch {
@@ -407,7 +410,7 @@ async function sessionOk(): Promise<boolean | null> {
 
 function deviceName(): string {
   const kind = deviceKind();
-  return kind === 'Android' ? 'Dispositivo Android' : kind === 'Altro' ? 'Dispositivo' : kind;
+  return kind === 'Android' ? tr('lib.live.deviceAndroid') : kind === 'Altro' ? tr('lib.live.device') : kind;
 }
 
 /** Consegna al PC il codice scritto a mano (o il segreto del QR). Se va bene, parte il collegamento. */
@@ -419,9 +422,9 @@ export async function pair(secret: string): Promise<string | null> {
       body: JSON.stringify({ secret, name: deviceName() }),
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return body.error ?? 'Codice non accettato.';
+    if (!res.ok) return body.error ?? tr('lib.live.pairRefused');
   } catch {
-    return 'Il PC non risponde: controlla che sia acceso e sulla stessa rete.';
+    return tr('lib.live.pairNoAnswer');
   }
   live.status = 'connecting';
   open();

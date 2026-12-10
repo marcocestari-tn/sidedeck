@@ -99,7 +99,10 @@ devices.Revoked += id =>
 // La pagina le legge da /api/session prima di ogni collegamento; a collegamento aperto, ogni cambio le arriva subito.
 var prefs = app.Services.GetRequiredService<PrefsStore>();
 var sockets = new System.Collections.Concurrent.ConcurrentDictionary<Guid, (string? DeviceId, System.Threading.Channels.ChannelWriter<byte[]> Writer)>();
-object ClientSettings(PairedDevice? device) => new { motion = device?.Motion ?? "auto", idleScreen = prefs.Current.IdleScreen };
+// La lingua dei testi: quella scelta nelle Impostazioni se il suo file c'è ancora, altrimenti quella di Windows.
+void UseLanguage() => Texts.Language = Texts.Known(prefs.Current.Language) ? prefs.Current.Language! : Texts.Default();
+UseLanguage();
+object ClientSettings(PairedDevice? device) => new { motion = device?.Motion ?? "auto", idleScreen = prefs.Current.IdleScreen, language = Texts.Language };
 byte[] SettingsMessage(PairedDevice? device) =>
     JsonSerializer.SerializeToUtf8Bytes(new { type = "settings", settings = ClientSettings(device) }, SensorHub.Json);
 devices.Changed += device =>
@@ -111,6 +114,13 @@ devices.Changed += device =>
 };
 prefs.Changed += () =>
 {
+    var before = Texts.Language;
+    UseLanguage();
+    if (Texts.Language != before)
+    {
+        app.Services.GetRequiredService<HelperLink>().TellLanguage();
+        app.Services.GetRequiredService<SensorHub>().Relabel();
+    }
     var byId = devices.List().ToDictionary(d => d.Id);
     foreach (var s in sockets.Values)
         s.Writer.TryWrite(SettingsMessage(s.DeviceId is not null && byId.TryGetValue(s.DeviceId, out var d) ? d : null));
@@ -183,11 +193,12 @@ app.MapGet("/api/status", (SensorHub hub) => Results.Json(new
 app.MapGet("/api/session", (HttpContext ctx) =>
 {
     ctx.Response.Headers.CacheControl = "no-store";
-    if (IsLocal(ctx)) return Results.Json(new { local = true, paired = true, settings = ClientSettings(null) });
+    // La lingua la sa anche chi non è ancora abbinato: la pagina dell'abbinamento va scritta in quella.
+    if (IsLocal(ctx)) return Results.Json(new { local = true, paired = true, language = Texts.Language, settings = ClientSettings(null) });
     var cookie = ctx.Request.Cookies[DeviceStore.CookieName];
     var device = devices.Authenticate(cookie);
     if (device is not null) SetDeviceCookie(ctx, cookie!);
-    return Results.Json(new { local = false, paired = device is not null, name = device?.Name, settings = device is null ? null : ClientSettings(device) });
+    return Results.Json(new { local = false, paired = device is not null, name = device?.Name, language = Texts.Language, settings = device is null ? null : ClientSettings(device) });
 });
 
 // Scambio del codice (o del segreto del QR) con l'abbinamento: l'unica cosa che un estraneo può chiamare.
@@ -232,17 +243,32 @@ app.MapGet("/api/admin/pairing", () => Results.Json(PairingState()));
 app.MapPost("/api/admin/pairing", () => { devices.NewOffer(); return Results.Json(PairingState()); });
 app.MapDelete("/api/admin/pairing", () => { devices.CancelOffer(); return Results.Json(PairingState()); });
 app.MapDelete("/api/admin/devices/{id}", (string id) =>
-    devices.Remove(id) ? Results.Json(PairingState()) : Results.Json(new { error = "Dispositivo non trovato." }, statusCode: StatusCodes.Status404NotFound));
+    devices.Remove(id) ? Results.Json(PairingState()) : Results.Json(new { error = Texts.T("service.device.notFound") }, statusCode: StatusCodes.Status404NotFound));
 // Nome e animazioni di un dispositivo abbinato.
 app.MapPut("/api/admin/devices/{id}", (string id, DeviceUpdate req) =>
     devices.Update(id, req.Name, req.Motion) is not null
         ? Results.Json(PairingState())
-        : Results.Json(new { error = "Dispositivo non trovato." }, statusCode: StatusCodes.Status404NotFound));
+        : Results.Json(new { error = Texts.T("service.device.notFound") }, statusCode: StatusCodes.Status404NotFound));
 
 // Impostazioni generali, dalla finestra «Impostazioni» dell'editor.
-app.MapGet("/api/admin/settings", () => Results.Json(prefs.Current));
+// `language` è la lingua in uso (quella scelta, o quella di Windows se non se n'è scelta una); `languages` quelle
+// che ci sono. Si può scegliere solo una di quelle.
+object PrefsState() => new
+{
+    idleScreen = prefs.Current.IdleScreen,
+    language = Texts.Language,
+    languages = Texts.Languages.Select(l => new { code = l.Code, name = l.Name }),
+};
+app.MapGet("/api/admin/settings", () => Results.Json(PrefsState()));
 app.MapPut("/api/admin/settings", (PrefsUpdate req) =>
-    Results.Json(prefs.Set(prefs.Current with { IdleScreen = req.IdleScreen ?? prefs.Current.IdleScreen })));
+{
+    prefs.Set(prefs.Current with
+    {
+        IdleScreen = req.IdleScreen ?? prefs.Current.IdleScreen,
+        Language = Texts.Known(req.Language) ? req.Language : prefs.Current.Language,
+    });
+    return Results.Json(PrefsState());
+});
 
 // Le ricette (layout predefinito, widget di esempio) non ci sono finché i sensori non sono pronti.
 IResult OrNotReady(JsonElement? value) => value is { } ready ? Results.Json(ready) : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
@@ -281,24 +307,24 @@ app.MapPost("/api/admin/images", async (HttpContext ctx) =>
     }
     return images.Add(body.GetBuffer().AsSpan(0, (int)body.Length)) is { } id
         ? Results.Json(new { id })
-        : Results.Json(new { error = "Non è un'immagine che si può usare su un tasto (PNG, al massimo 512 KB)." }, statusCode: StatusCodes.Status400BadRequest);
+        : Results.Json(new { error = Texts.T("service.image.invalid") }, statusCode: StatusCodes.Status400BadRequest);
 });
 
 // L'icona del programma che un pulsante apre: la prende il programma di supporto, nella sessione dell'utente.
 app.MapPost("/api/admin/images/app", async (AppIconRequest req, HelperLink link) =>
 {
     IResult No(string error) => Results.Json(new { error }, statusCode: StatusCodes.Status409Conflict);
-    if (string.IsNullOrWhiteSpace(req.Target) || req.Target.Length > 2000) return No("Non è indicato cosa aprire.");
+    if (string.IsNullOrWhiteSpace(req.Target) || req.Target.Length > 2000) return No(Texts.T("service.image.noTarget"));
     var (png, error) = await link.Icon(req.Target);
     if (png is null) return No(error!);
-    return images.Add(png) is { } id ? Results.Json(new { id }) : No("Questa icona non si può usare.");
+    return images.Add(png) is { } id ? Results.Json(new { id }) : No(Texts.T("service.image.unusable"));
 });
 
 // I contenuti di esempio con cui nasce un widget nuovo nell'editor, uno per tipo, già con i sensori di questo PC.
 app.MapGet("/api/admin/samples", () => OrNotReady(dashboards.Samples));
 
 // L'editor (solo da questo PC) lavora sulla dashboard di un proprietario alla volta: "local" oppure un dispositivo.
-IResult NoOwner() => Results.Json(new { error = "Dispositivo non trovato." }, statusCode: StatusCodes.Status404NotFound);
+IResult NoOwner() => Results.Json(new { error = Texts.T("service.device.notFound") }, statusCode: StatusCodes.Status404NotFound);
 IResult Dashboard(string owner) => dashboards.Get(owner) is { Layout: { } layout } got
     ? Results.Json(new { layout, isDefault = got.IsDefault })
     : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
@@ -366,30 +392,30 @@ app.MapPost("/api/admin/restore", (JsonElement body, ILogger<DashboardStore> log
     if (body.ValueKind != JsonValueKind.Object
         || !body.TryGetProperty("app", out var appName) || appName.ValueKind != JsonValueKind.String || appName.GetString() != "SideDeck"
         || !body.TryGetProperty("kind", out var kind) || kind.ValueKind != JsonValueKind.String || kind.GetString() != "backup")
-        return Bad("Questo file non è un backup di SideDeck.");
+        return Bad(Texts.T("service.backup.notBackup"));
     if (!body.TryGetProperty("format", out var format) || format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out var f))
-        return Bad("Questo file non è un backup di SideDeck.");
-    if (f > BackupFormat) return Bad("Backup fatto con una versione più recente di SideDeck: aggiorna il programma e riprova.");
-    if (f < BackupFormat) return Bad("Backup fatto con una versione precedente di SideDeck, che aveva una dashboard sola: non si può più ripristinare.");
+        return Bad(Texts.T("service.backup.notBackup"));
+    if (f > BackupFormat) return Bad(Texts.T("service.backup.newer"));
+    if (f < BackupFormat) return Bad(Texts.T("service.backup.older"));
 
     // Ogni parte vale solo se nel file c'è: una parte che manca resta com'è adesso (un file a cui manca l'elenco
     // dei dispositivi non deve scollegarli tutti). Un proprietario che tra le dashboard non c'è torna a quella predefinita.
     var dashboardsGiven = body.TryGetProperty("dashboards", out var all);
     if (dashboardsGiven)
     {
-        if (all.ValueKind != JsonValueKind.Object) return Bad("Il backup è rovinato: le dashboard non si leggono.");
+        if (all.ValueKind != JsonValueKind.Object) return Bad(Texts.T("service.backup.dashboards"));
         foreach (var entry in all.EnumerateObject())
-            if (DashboardStore.Validate(entry.Value) is { } invalid) return Bad($"Una dashboard nel backup non è valida: {invalid}");
+            if (DashboardStore.Validate(entry.Value) is { } invalid) return Bad(Texts.T("service.backup.invalidDashboard", ("why", invalid)));
     }
     // Le immagini dei pulsanti: si rimettono solo se ognuna è quella che il suo identificativo dice.
     var newImages = new List<byte[]>();
     if (body.TryGetProperty("images", out var pictures))
     {
-        if (pictures.ValueKind != JsonValueKind.Object) return Bad("Il backup è rovinato: le immagini non si leggono.");
+        if (pictures.ValueKind != JsonValueKind.Object) return Bad(Texts.T("service.backup.images"));
         foreach (var entry in pictures.EnumerateObject())
         {
             if (entry.Value.ValueKind != JsonValueKind.String || !entry.Value.TryGetBytesFromBase64(out var png) || png.Length > ImageStore.MaxBytes)
-                return Bad("Il backup è rovinato: le immagini non si leggono.");
+                return Bad(Texts.T("service.backup.images"));
             newImages.Add(png);
         }
     }
@@ -410,9 +436,9 @@ app.MapPost("/api/admin/restore", (JsonElement body, ILogger<DashboardStore> log
     }
     catch (JsonException)
     {
-        return Bad("Il backup è rovinato: impostazioni o dispositivi non si leggono.");
+        return Bad(Texts.T("service.backup.settings"));
     }
-    if (!dashboardsGiven && newPrefs is null && newDevices is null) return Bad("Questo backup è vuoto: non c'è niente da ripristinare.");
+    if (!dashboardsGiven && newPrefs is null && newDevices is null) return Bad(Texts.T("service.backup.empty"));
 
     // Prima i dispositivi: le dashboard valgono solo per questo PC e per chi è abbinato dopo il ripristino.
     foreach (var png in newImages) images.Add(png);
@@ -459,7 +485,7 @@ app.MapGet("/api/admin/fps", (FpsMonitor fps) => Results.Json(
 app.MapPost("/api/admin/lan", (LanRequest req, SensorHub hub, ILogger<LanAccess> log) =>
 {
     if (!hub.Elevated)
-        return Results.Json(new { error = "Per cambiare il firewall il servizio deve girare come amministratore." }, statusCode: StatusCodes.Status409Conflict);
+        return Results.Json(new { error = Texts.T("service.lan.notAdmin") }, statusCode: StatusCodes.Status409Conflict);
     try
     {
         if (req.Enabled) lan.Open(); else lan.Close();
@@ -467,7 +493,7 @@ app.MapPost("/api/admin/lan", (LanRequest req, SensorHub hub, ILogger<LanAccess>
     catch (Exception ex)
     {
         log.LogError(ex, "Cambio accesso rete locale fallito");
-        return Results.Json(new { error = $"Il firewall di Windows ha rifiutato la modifica: {ex.Message}" }, statusCode: StatusCodes.Status500InternalServerError);
+        return Results.Json(new { error = Texts.T("service.lan.refused", ("why", ex.Message)) }, statusCode: StatusCodes.Status500InternalServerError);
     }
     log.LogInformation("Accesso dalla rete locale: {State}", req.Enabled ? "aperto" : "chiuso");
 
@@ -577,9 +603,9 @@ app.Map("/ws", async (HttpContext ctx, SensorHub hub, IHostApplicationLifetime l
                             // Cambia pagina su un altro dispositivo: lo fa il servizio, il programma di supporto non
                             // c'entra. Vale se quel dispositivo è ancora abbinato, la pagina c'è ancora e in questo
                             // momento la sua dashboard è aperta su uno schermo.
-                            var error = !KnownOwner(target) ? "Il dispositivo a cui cambiare pagina non è più abbinato."
-                                : !dashboards.HasPage(target, page) ? "La pagina da mostrare non c'è più."
-                                : !hub.ShowPage(target, page) ? "L'altro dispositivo non ha la dashboard aperta in questo momento."
+                            var error = !KnownOwner(target) ? Texts.T("service.show.unpaired")
+                                : !dashboards.HasPage(target, page) ? Texts.T("service.show.noPage")
+                                : !hub.ShowPage(target, page) ? Texts.T("service.show.closed")
                                 : null;
                             if (error is not null) pressFailure = new PressFailure(owner, widget, error);
                             else if (pressFailure is { } last && last.Owner == owner && last.Id == widget) pressFailure = null;
@@ -642,9 +668,9 @@ app.Map("/ws", async (HttpContext ctx, SensorHub hub, IHostApplicationLifetime l
                         if (now - lastPress < 60) continue;
                         lastPress = now;
                         if (!dashboards.Has(owner, widget, PagerCommand.Widget)) continue;
-                        var error = dashboards.PagerTarget(owner, widget) is not { } target ? "Il widget non ha ancora un dispositivo da comandare."
-                            : !KnownOwner(target) ? "Il dispositivo a cui cambiare pagina non è più abbinato."
-                            : !hub.TurnPage(target, step) ? "L'altro dispositivo non ha la dashboard aperta in questo momento."
+                        var error = dashboards.PagerTarget(owner, widget) is not { } target ? Texts.T("service.pager.noDevice")
+                            : !KnownOwner(target) ? Texts.T("service.show.unpaired")
+                            : !hub.TurnPage(target, step) ? Texts.T("service.show.closed")
                             : null;
                         if (error is not null) pressFailure = new PressFailure(owner, widget, error);
                         else if (pressFailure is { } last && last.Owner == owner && last.Id == widget) pressFailure = null;
@@ -708,7 +734,7 @@ app.Run();
 record LanRequest(bool Enabled);
 record PairRequest(string? Secret, string? Name);
 record DeviceUpdate(string? Name, string? Motion);
-record PrefsUpdate(bool? IdleScreen);
+record PrefsUpdate(bool? IdleScreen, string? Language);
 record PageRequest(string? Page);
 record PressFailure(string Owner, string Id, string Error);
 record AppIconRequest(string? Target);

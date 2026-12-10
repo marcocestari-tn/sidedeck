@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { clockOptions, language, tr } from './lib/i18n';
 
   // Schermata a PC spento: un orologio scuro al posto dei widget fermi. Cambia una volta al minuto e
   // a ogni cambio si sposta di scatto in un altro punto, così nessuna zona dello schermo resta accesa a lungo.
@@ -10,9 +11,9 @@
   let viewW = $state(0);
   let viewH = $state(0);
 
-  const time = $derived(now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }));
+  const time = $derived(now.toLocaleTimeString(language(), clockOptions));
   const date = $derived(
-    now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()),
+    now.toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()),
   );
 
   // Posizione decisa dal minuto: sempre diversa da quella di prima, senza bisogno di ricordarla.
@@ -39,11 +40,11 @@
 
 <svelte:window bind:innerWidth={viewW} bind:innerHeight={viewH} />
 
-<div class="idle" role="status" aria-label="PC spento o non raggiungibile. Sono le {time}.">
+<div class="idle" role="status" aria-label={tr('app.idle.label', { time })}>
   <div class="box" bind:clientWidth={boxW} bind:clientHeight={boxH} style="left:{spot.x}px;top:{spot.y}px">
     <div class="time">{time}</div>
     <div class="date">{date}</div>
-    <div class="why">PC spento o non raggiungibile · la dashboard riparte da sola</div>
+    <div class="why">{tr('app.idle.why')}</div>
   </div>
 </div>
 

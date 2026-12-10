@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
+  import Rich from '../lib/Rich.svelte';
   import { pageName, type Action, type Layout, type WidgetDef } from '../lib/layout';
   import { KEY_GROUPS, KINDS, MEDIA, MODS, aimOf, canShow, defaultIcon, defaultTitle, follows, fresh, shortcutText, type Kind } from '../lib/actions';
   import { peers } from '../lib/peers.svelte';
@@ -77,10 +79,10 @@
   }
 </script>
 
-<Dialog title="Azione del pulsante" {onclose}>
-  <Section title="Cosa fa">
-    <select class="ui-input" aria-label="Cosa fa il pulsante" value={action?.kind ?? ''} onchange={(e) => set(fresh(e.currentTarget.value as Kind, doc, pageId))}>
-      {#if !action}<option value="" disabled>Scegli un'azione</option>{/if}
+<Dialog title={tr('editor.action.title')} {onclose}>
+  <Section title={tr('editor.action.what.section')}>
+    <select class="ui-input" aria-label={tr('editor.action.what.label')} value={action?.kind ?? ''} onchange={(e) => set(fresh(e.currentTarget.value as Kind, doc, pageId))}>
+      {#if !action}<option value="" disabled>{tr('editor.action.what.choose')}</option>{/if}
       {#each KINDS as k (k.kind)}
         <!-- Senza un altro dispositivo con una dashboard non c'è niente a cui cambiare pagina. -->
         <option value={k.kind} disabled={k.kind === 'show' && action?.kind !== 'show' && !canShow()}>{k.label}</option>
@@ -90,76 +92,72 @@
 
   {#if action?.kind === 'page'}
     {@const missing = !doc.pages.some((p) => p.id === action.page)}
-    <Section title="Pagina">
-      <select class="ui-input" aria-label="Pagina da aprire" value={action.page} onchange={(e) => set({ kind: 'page', page: e.currentTarget.value })}>
-        {#if missing}<option value={action.page} disabled>Pagina eliminata</option>{/if}
+    <Section title={tr('editor.action.page.section')}>
+      <select class="ui-input" aria-label={tr('editor.action.page.label')} value={action.page} onchange={(e) => set({ kind: 'page', page: e.currentTarget.value })}>
+        {#if missing}<option value={action.page} disabled>{tr('editor.action.page.deleted')}</option>{/if}
         {#each doc.pages as p, i (p.id)}<option value={p.id}>{pageName(p, i)}</option>{/each}
       </select>
       <p class="ui-hint" class:warn={missing}>
         {missing
-          ? 'La pagina a cui portava è stata eliminata: scegline un’altra.'
-          : 'Il dispositivo passa a quella pagina, come scorrendo col dito. Funziona anche a PC spento.'}
+          ? tr('editor.action.page.warnDeleted')
+          : tr('editor.action.page.hint')}
       </p>
     </Section>
   {:else if action?.kind === 'show'}
     {@const { peer, page } = aimOf(action)}
     {@const self = action.device === peers.self}
     {@const lost = !peer || (!!peer.pages && !page)}
-    <Section title="Dove">
-      <Field label="Dispositivo">
+    <Section title={tr('editor.action.show.section')}>
+      <Field label={tr('editor.action.show.device')}>
         <select class="ui-input" value={action.device} onchange={(e) => aim(e.currentTarget.value)}>
-          {#if !peer}<option value={action.device} disabled>{self ? 'Questo dispositivo' : 'Dispositivo rimosso'}</option>{/if}
+          {#if !peer}<option value={action.device} disabled>{self ? tr('editor.action.show.thisDevice') : tr('editor.action.show.removed')}</option>{/if}
           {#each peers.list as p (p.key)}<option value={p.key} disabled={!p.pages?.length}>{p.name}</option>{/each}
         </select>
       </Field>
-      <Field label="Pagina da mostrare">
+      <Field label={tr('editor.action.show.page')}>
         <select class="ui-input" value={action.page} onchange={(e) => set({ kind: 'show', device: action.device, page: e.currentTarget.value })}>
-          {#if !page}<option value={action.page} disabled>{peer?.pages ? 'Pagina eliminata' : '…'}</option>{/if}
+          {#if !page}<option value={action.page} disabled>{peer?.pages ? tr('editor.action.page.deleted') : '…'}</option>{/if}
           {#each peer?.pages ?? [] as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
         </select>
       </Field>
       <p class="ui-hint" class:warn={lost}>
         {#if self}
-          Questo pulsante cambia pagina al dispositivo su cui sta: per quello c'è «Vai a una pagina», che funziona anche a PC spento. Oppure
-          scegli un altro dispositivo.
+          {tr('editor.action.show.hintSelf')}
         {:else if !peer}
-          Il dispositivo a cui cambiava pagina non è più abbinato: scegline un altro.
+          {tr('editor.action.show.hintUnpaired')}
         {:else if lost}
-          La pagina che faceva aprire è stata eliminata: scegline un’altra.
+          {tr('editor.action.show.hintLost')}
         {:else}
-          Toccando il pulsante, «{peer.name}» passa a quella pagina. Lo fa il PC: deve essere acceso, e l'altro dispositivo deve avere la
-          dashboard aperta. Altrimenti il pulsante dice che non è riuscito.
+          {tr('editor.action.show.hint', { name: peer.name })}
         {/if}
       </p>
     </Section>
   {:else if action?.kind === 'media'}
-    <Section title="Comando">
-      <select class="ui-input" aria-label="Comando" value={action.key} onchange={(e) => set({ kind: 'media', key: e.currentTarget.value })}>
+    <Section title={tr('editor.action.media.section')}>
+      <select class="ui-input" aria-label={tr('editor.action.media.section')} value={action.key} onchange={(e) => set({ kind: 'media', key: e.currentTarget.value })}>
         {#each MEDIA as m (m.key)}<option value={m.key}>{m.label}</option>{/each}
       </select>
       {#if action.key === 'micMute'}
         <p class="ui-hint">
-          Spegne e riaccende il microfono predefinito di Windows, per tutti i programmi che lo usano. Un programma a cui è stato assegnato un
-          altro microfono continua a sentire.
+          {tr('editor.action.media.hintMic')}
         </p>
       {:else}
-        <p class="ui-hint">Sono i tasti multimediali della tastiera: li riceve il programma che sta riproducendo (Spotify, un video nel browser…), e il volume è quello di Windows.</p>
+        <p class="ui-hint">{tr('editor.action.media.hintKeys')}</p>
       {/if}
       {#if follows(action)}
         <p class="ui-hint">
-          Sulla dashboard il tasto mostra com'è davvero il PC: mentre è muto prende l'icona sbarrata su vetro rosso, al posto della sua
-          icona o della sua immagine, e cambia anche quando il muto si mette dal PC. Qui nell'editor resta come lo hai configurato.
+          {tr('editor.action.media.hintFollows')}
         </p>
       {/if}
     </Section>
   {:else if action?.kind === 'keys'}
-    <Section title="Scorciatoia">
+    <Section title={tr('editor.action.keys.section')}>
       <div class="mods">
         {#each MODS as m (m.key)}
           <Check checked={!!action.mods?.includes(m.key)} onchange={(on) => toggleMod(action, m.key, on)}>{m.label}</Check>
         {/each}
       </div>
-      <Field label="Tasto">
+      <Field label={tr('editor.action.keys.key')}>
         <select class="ui-input" value={action.key} onchange={(e) => set({ ...action, key: e.currentTarget.value })}>
           {#each KEY_GROUPS as g (g.label)}
             <optgroup label={g.label}>
@@ -169,14 +167,13 @@
         </select>
       </Field>
       <p class="ui-hint">
-        Il pulsante preme <b>{shortcutText(action)}</b>: la riceve la finestra in primo piano, come dalla tastiera. I tasti da F13 a F24 sulle
-        tastiere non ci sono: sono i più adatti da assegnare a una funzione in un altro programma (muto di Discord, scene di OBS…).
+        <Rich key="editor.action.keys.hint" params={{ shortcut: shortcutText(action) }} />
       </p>
-      <p class="ui-hint">Non arriva alle finestre aperte come amministratore, e Ctrl + Alt + Canc non si può simulare.</p>
+      <p class="ui-hint">{tr('editor.action.keys.limits')}</p>
     </Section>
   {:else if action?.kind === 'open'}
-    <Section title="Cosa aprire">
-      <Field label="Programma, file, cartella o indirizzo web">
+    <Section title={tr('editor.action.open.section')}>
+      <Field label={tr('editor.action.open.target')}>
         <input
           class="ui-input"
           type="text"
@@ -185,10 +182,10 @@
           value={action.target}
           oninput={(e) => set({ ...action, target: e.currentTarget.value })}
           onchange={(e) => takeIcon(e.currentTarget.value)}
-          placeholder="https://… oppure C:\…\programma.exe"
+          placeholder={tr('editor.action.open.placeholder')}
         />
       </Field>
-      <Field label="Argomenti (facoltativi)">
+      <Field label={tr('editor.action.open.args')}>
         <input
           class="ui-input"
           type="text"
@@ -199,12 +196,10 @@
         />
       </Field>
       <p class="ui-hint">
-        Come «Esegui» di Windows: un indirizzo web si apre nel browser, un file nel suo programma. Per un percorso, in Esplora file fai clic
-        destro sul file e scegli «Copia come percorso», poi incollalo qui.
+        {tr('editor.action.open.hintRun')}
       </p>
       <p class="ui-hint">
-        Si apre con il tuo utente di Windows, senza permessi di amministratore. Sul tasto vanno da soli il nome e l'icona del programma o del
-        sito (quella che il sito stesso mostra nel browser): si cambiano nel pannello, il nome sotto «Titolo, sottotitolo e icona» e l'icona sotto «Immagine».
+        {tr('editor.action.open.hintUser')}
       </p>
     </Section>
   {/if}

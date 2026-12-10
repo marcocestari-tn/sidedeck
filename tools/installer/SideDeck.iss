@@ -6,7 +6,7 @@
 ; Compilazione: ISCC.exe tools\installer\SideDeck.iss  ->  dist\SideDeck-Setup-<versione>.exe
 
 #define AppName "SideDeck"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define ServiceName "SideDeck"
 #define RuleName "SideDeck"
 #define Port "8750"
@@ -63,6 +63,8 @@ italian.AskRemoveData=Rimuovere anche il layout e le impostazioni di SideDeck?%n
 english.AskRemoveData=Remove the SideDeck layout and settings too?%n%nIf you choose No they stay on this PC and a new installation finds them again.
 italian.StartingService=Avvio del servizio SideDeck...
 english.StartingService=Starting the SideDeck service...
+italian.ServiceDescription=Legge i sensori del PC e serve la dashboard SideDeck a tablet e browser.
+english.ServiceDescription=Reads the PC sensors and serves the SideDeck dashboard to tablets and browsers.
 
 [Tasks]
 ; Proposto solo se il driver manca. PawnIO resta un programma separato (GPL 2, di namazso): vedi CREDITS.txt.
@@ -173,7 +175,7 @@ begin
     Run('sc.exe', 'config "{#ServiceName}" binPath= "\"' + exe + '\"" start= auto')
   else
     Run('sc.exe', 'create "{#ServiceName}" binPath= "\"' + exe + '\"" start= auto DisplayName= "{#AppName}"');
-  Run('sc.exe', 'description "{#ServiceName}" "Legge i sensori del PC e serve la dashboard SideDeck a tablet e browser."');
+  Run('sc.exe', 'description "{#ServiceName}" "' + CustomMessage('ServiceDescription') + '"');
   // Se il servizio cade: due riavvii dopo 5 secondi, poi uno ogni 30; il conteggio si azzera dopo un giorno.
   Run('sc.exe', 'failure "{#ServiceName}" reset= 86400 actions= restart/5000/restart/5000/restart/30000');
   // Deve partire dopo il firewall di Windows: lo stato "rete aperta/chiusa" si legge dalla regola all'avvio.

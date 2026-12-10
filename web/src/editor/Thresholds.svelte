@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
+  import Rich from '../lib/Rich.svelte';
   import type { Threshold } from '../lib/layout';
   import { rawText } from '../lib/format';
   import { PALETTE, validColor } from '../lib/thresholds';
@@ -105,23 +107,23 @@
     <div class="band">
       <!-- Come nelle altre righe dell'editor: la X rossa che toglie sta a sinistra. La fascia "oltre" non si toglie. -->
       {#if t.to !== undefined}
-        <IconButton icon="x" tone="remove" small label="Togli soglia" onclick={() => remove(i)} />
-        <span class="lead">fino a</span>
-        <input class="ui-input" type="number" value={t.to} aria-label="Limite della soglia" oninput={(e) => setTo(t, e.currentTarget)} onchange={reorder} />
+        <IconButton icon="x" tone="remove" small label={tr('editor.thresholds.remove')} onclick={() => remove(i)} />
+        <span class="lead">{tr('editor.thresholds.upTo')}</span>
+        <input class="ui-input" type="number" value={t.to} aria-label={tr('editor.thresholds.limit')} oninput={(e) => setTo(t, e.currentTarget)} onchange={reorder} />
         {#if unit}<span class="unit">{unit}</span>{/if}
       {:else}
         <span class="ghost"></span>
-        <span class="lead grow">oltre</span>
+        <span class="lead grow">{tr('editor.thresholds.above')}</span>
       {/if}
       <span class="arrow" aria-hidden="true">→</span>
-      <button class="chip" style:background={t.color} aria-label="Scegli il colore" aria-expanded={openRow === i} onclick={() => (openRow = openRow === i ? null : i)}></button>
+      <button class="chip" style:background={t.color} aria-label={tr('editor.thresholds.pickColour')} aria-expanded={openRow === i} onclick={() => (openRow = openRow === i ? null : i)}></button>
       <IconButton
         icon="bell"
         tone="warn"
         small
         pressed={!!t.blink}
-        label="Lampeggio in questa fascia"
-        title={t.blink ? 'Il widget lampeggia finché il valore resta in questa fascia: clic per togliere' : 'Fai lampeggiare il widget quando il valore è in questa fascia'}
+        label={tr('editor.thresholds.blink')}
+        title={t.blink ? tr('editor.thresholds.blinkOn') : tr('editor.thresholds.blinkOff')}
         onclick={() => toggleBlink(t)}
       />
     </div>
@@ -130,17 +132,17 @@
     {/if}
   {/each}
 
-  <Button variant="dashed" icon="plus" wide onclick={add}>{list.length ? 'Aggiungi soglia' : 'Aggiungi soglie di colore'}</Button>
+  <Button variant="dashed" icon="plus" wide onclick={add}>{list.length ? tr('editor.thresholds.add') : tr('editor.thresholds.addFirst')}</Button>
   {#if list.length}
     {#if !row}
-      <Check checked={!!w.colorValue} onchange={setColorValue}>Colora anche il numero</Check>
+      <Check checked={!!w.colorValue} onchange={setColorValue}>{tr('editor.thresholds.colourValue')}</Check>
     {/if}
     {#if now !== null && now !== undefined}
-      <p class="ui-hint">Adesso vale <b>{rawText(now)}{unit ? ` ${unit}` : ''}</b>: i limiti si scrivono in questa unità.</p>
+      <p class="ui-hint"><Rich key="editor.thresholds.now" params={{ value: `${rawText(now)}${unit ? ` ${unit}` : ''}` }} /></p>
     {/if}
-    <p class="ui-hint">La campanella fa lampeggiare il widget finché il valore resta in quella fascia.</p>
+    <p class="ui-hint">{tr('editor.thresholds.bellHint')}</p>
   {:else}
-    <p class="ui-hint">{row && !rest ? 'Il numero cambia colore' : rest ? 'La linea cambia colore' : 'Il colore cambia'} in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.</p>
+    <p class="ui-hint">{row && !rest ? tr('editor.thresholds.hintNumber') : rest ? tr('editor.thresholds.hintLine') : tr('editor.thresholds.hintColour')}</p>
   {/if}
 </div>
 

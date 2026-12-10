@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Icon from '../widgets/Icon.svelte';
+  import { tr } from '../lib/i18n';
   import { ICONS } from '../lib/widgetTypes';
   import IconButton from './ui/IconButton.svelte';
 
@@ -51,7 +52,7 @@
 
 <div class="picker">
   <div class="line">
-    <IconButton label="Icona: {current.label}" expanded={open} onclick={() => (open = !open)}>
+    <IconButton label={tr('editor.icons.current', { name: current.label })} expanded={open} onclick={() => (open = !open)}>
       <span class="ico">{@render glyph(current.name)}</span>
     </IconButton>
     {@render children?.()}
@@ -59,7 +60,7 @@
   {#if open}
     <!-- Il fuoco sta sui singoli pulsanti (uno solo raggiungibile col Tab), non sul gruppo. -->
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_interactive_supports_focus -->
-    <div class="choices" role="radiogroup" aria-label="Icona" onkeydown={onKey}>
+    <div class="choices" role="radiogroup" aria-label={tr('editor.icons.label')} onkeydown={onKey}>
       {#each ICONS as ic (ic.name)}
         <button
           class="choice"

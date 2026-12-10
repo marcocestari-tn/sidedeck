@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { WidgetDef } from '../lib/layout';
+  import { clockOptions, language } from '../lib/i18n';
 
   let { w }: { w: WidgetDef } = $props();
 
@@ -10,9 +11,9 @@
     return () => clearInterval(t);
   });
 
-  const time = $derived(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-  const day = $derived(now.toLocaleDateString([], { weekday: 'long' }));
-  const date = $derived(now.toLocaleDateString([], { day: 'numeric', month: 'long' }));
+  const time = $derived(now.toLocaleTimeString(language(), clockOptions));
+  const day = $derived(now.toLocaleDateString(language(), { weekday: 'long' }));
+  const date = $derived(now.toLocaleDateString(language(), { day: 'numeric', month: 'long' }));
 </script>
 
 <div class="card">

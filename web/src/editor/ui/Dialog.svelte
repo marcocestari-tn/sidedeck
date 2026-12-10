@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
+  import { tr } from '../../lib/i18n';
   import Button from './Button.svelte';
   import IconButton from './IconButton.svelte';
 
@@ -13,7 +14,7 @@
     footer = true,
     flush = false,
     onremove,
-    removeText = 'Togli',
+    removeText = tr('editor.ui.remove'),
     removeConfirm,
     top,
     children,
@@ -46,7 +47,7 @@
   <div class="sheet">
     <header class:flush>
       <h2 {id}>{title}</h2>
-      <IconButton icon="x" label="Chiudi" onclick={() => dialog.close()} />
+      <IconButton icon="x" label={tr('common.close')} onclick={() => dialog.close()} />
     </header>
     {#if top}<div class="top">{@render top()}</div>{/if}
     <div class={flush ? 'fill' : 'scroll'} class:last={!footer}>{@render children()}</div>
@@ -57,7 +58,7 @@
         {:else}
           <span></span>
         {/if}
-        <Button variant="primary" onclick={() => dialog.close()}>Fatto</Button>
+        <Button variant="primary" onclick={() => dialog.close()}>{tr('common.done')}</Button>
       </footer>
     {/if}
   </div>

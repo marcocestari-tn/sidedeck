@@ -1,0 +1,998 @@
+{
+  "$language": "English",
+  "common": {
+    "confirm": "Confirm",
+    "failed": "Failed",
+    "done": "Done",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "remove": "Remove",
+    "close": "Close",
+    "edit": "Edit"
+  },
+  "editor": {
+    "page": {
+      "title": "Page {n} of {total}",
+      "remove": "Delete page",
+      "name": "Name",
+      "placeholder": "Page {n}",
+      "nameLabel": "Page name",
+      "hint": "Optional: it helps you tell the tabs apart.",
+      "hintOnly": "This is the only page of the dashboard, so it can't be deleted.",
+      "hintRemove": "Deleting the page doesn't lose its widgets: they move to the shelf."
+    },
+    "settings": {
+      "language": {
+        "section": "Language",
+        "title": "SideDeck language",
+        "label": "SideDeck language",
+        "hint": "Used by the editor, by the dashboards on every device and by the icon next to the Windows clock. The names you typed yourself (titles, labels, pages) stay as they are."
+      },
+      "title": "Settings",
+      "tabsLabel": "Settings sections",
+      "tabs": {
+        "devices": "Devices",
+        "screen": "Screen",
+        "backup": "Backup",
+        "service": "Service"
+      },
+      "noAnswer": "The service isn't responding. Trying again…",
+      "changeFailed": "Change failed: the service didn't respond.",
+      "lan": {
+        "section": "Local network",
+        "title": "Local network access",
+        "label": "Local network access",
+        "reading": "Reading the status…",
+        "changing": "Changing…",
+        "open": "Open: tablets and phones on your network can reach this PC. Only paired devices can see the data.",
+        "closed": "Closed: the dashboard is visible only from this PC and there is no rule in the Windows firewall.",
+        "needsAdmin": "To open or close the firewall, the service must run as administrator.",
+        "address": "Address to open on the device",
+        "copy": "Copy",
+        "copied": "Copied",
+        "noNetwork": "No network connected: check the PC's cable or Wi-Fi.",
+        "firewallHint": "The firewall only lets through devices on the same network, and only if the network is set as private in Windows.",
+        "failed": "Change failed.",
+        "serviceSilent": "The service didn't respond.",
+        "opened": "Local network open: paired devices can connect.",
+        "shut": "Local network closed: the dashboard is visible only from this PC."
+      },
+      "paired": {
+        "section": "Paired devices",
+        "pair": "Pair a device…",
+        "hint": "Click a name to change it. <b>Automatic animations</b>: smooth motion on computers, stepped values on tablets and phones. On a budget tablet, animations kept the browser's graphics busy for more than a whole core (115% against 20% without): choose <b>Always</b> only on fast devices.",
+        "loading": "Loading the list…"
+      },
+      "idle": {
+        "section": "When the PC is off",
+        "title": "Show the clock",
+        "label": "Show the clock when the PC is off",
+        "hint": "If the PC hasn't responded for about ten seconds, the frozen widgets give way to a dark clock that changes position every minute. When the PC comes back, so does the dashboard. This applies to pages that are already open: new ones can't be opened while the PC is off."
+      },
+      "backup": {
+        "saveSection": "Save",
+        "saveTitle": "Save a backup",
+        "saveButton": "Save backup…",
+        "saveHint": "A single file with every device's dashboard, the settings and the paired devices. Keep it wherever you like: a USB stick, the cloud, another drive.",
+        "fileType": "SideDeck backup",
+        "saved": "Backup saved: {name}",
+        "savedToDownloads": "Backup saved to downloads: {name}",
+        "saveFailed": "Backup failed: the service didn't respond.",
+        "restoreSection": "Restore",
+        "restoreTitle": "Restore from a backup",
+        "chooseFile": "Choose file…",
+        "restoreHint": "Choose a file saved from here. You see what it contains before applying it; nothing changes until you confirm.",
+        "notBackup": "“{file}” is not a SideDeck backup.",
+        "tooOld": "“{file}” is a backup from an earlier version of SideDeck, which had a single dashboard: it can no longer be restored.",
+        "tooNew": "“{file}” is a backup from a newer version of SideDeck: update the program and try again.",
+        "untouched": "Not in the file: stays as it is now",
+        "dashboards": "Dashboards",
+        "allDefault": "All default",
+        "thisPc": "This PC",
+        "device": "Device",
+        "unpairedDevice": "Device no longer paired",
+        "dashboardSummary": {
+          "one": "{name} ({count} widget)",
+          "other": "{name} ({count} widgets)"
+        },
+        "dashboardSummaryPages": {
+          "one": "{name} ({pages} pages, {count} widget)",
+          "other": "{name} ({pages} pages, {count} widgets)"
+        },
+        "idleClock": "Clock when the PC is off",
+        "on": "On",
+        "off": "Off",
+        "settings": "Settings",
+        "devices": "Paired devices",
+        "noDevices": "None",
+        "contentLabel": "Contents of the chosen backup",
+        "savedOn": "Saved on {date}",
+        "noDate": "Save date not recorded",
+        "dropped": {
+          "one": "One device paired now is not in the backup and will be disconnected: {names}. It will have to be paired again to get back in.",
+          "other": "These devices paired now are not in the backup and will be disconnected: {names}. They will have to be paired again to get back in."
+        },
+        "restoring": "Restoring…",
+        "restore": "Restore this backup",
+        "restoreFailed": "Restore failed.",
+        "restoreNoAnswer": "Restore failed: the service didn't respond.",
+        "restored": "Backup restored.",
+        "warning": "A restore replaces the current dashboards, settings and devices, and can't be undone: it's worth saving a backup first.",
+        "notIncluded": "<b>What the backup doesn't include</b>: local network access (it's a Windows firewall rule: turn it back on from “Devices”) and the devices' keys, of which only the fingerprint is stored: nobody can use the file to get in as one of them."
+      },
+      "service": {
+        "section": "Status",
+        "sensors": "Sensors",
+        "clients": "Pages connected now",
+        "port": "Port",
+        "sensorsStarting": "Starting…",
+        "sensorsError": "Read error",
+        "sensorsFull": "All available",
+        "sensorsLimited": "Limited",
+        "notElevated": "The service isn't running as administrator: processor temperatures and power and the motherboard sensors are missing.",
+        "noDriver": "The PawnIO driver isn't installed: processor temperatures and power and the motherboard sensors are missing.",
+        "thirdParty": "Third-party components",
+        "credits": "Sensors are read with <a1>LibreHardwareMonitor</a1> (MPL 2.0 licence) and with the <a2>PawnIO</a2> driver by namazso (GPL 2 licence)."
+      }
+    },
+    "inspector": {
+      "closeTitle": "Close (Esc)",
+      "parked": {
+        "hint": "It's on the shelf ({w} × {h} cells): resize it there with the handles. It doesn't show on the dashboard until you place it (dragging it onto the grid works too).",
+        "place": "Place in the first free space"
+      },
+      "heading": {
+        "section": "Title, subtitle and icon",
+        "titlePlaceholder": "Untitled",
+        "title": "Title",
+        "subtitlePlaceholder": "Subtitle (optional)",
+        "subtitle": "Subtitle"
+      },
+      "target": {
+        "section": "Device to control",
+        "choose": "Choose the device",
+        "thisDevice": "This device",
+        "removed": "Device removed",
+        "name": "Name on the widget",
+        "hint": "The two keys move that device to the previous or the next page; after the last one it goes back to the first. The name is what you read on the widget: it starts out the same as the device's.",
+        "warnNone": "▲ Until you choose a device the keys do nothing.",
+        "warnOnePage": "▲ That device has only one page: there's nothing to flip through."
+      },
+      "action": {
+        "section": "Action",
+        "edit": "Edit the action",
+        "helperOff": "The SideDeck helper that runs button actions on the PC isn't running: touching the button does nothing. It starts by itself when you sign in to Windows.",
+        "lastFailed": "It didn't work the last time it was touched. {note}"
+      },
+      "value": {
+        "edit": "Edit: {what}",
+        "options": "With {options}.",
+        "optionScale": "full scale {value}",
+        "optionBar": "bar under the number",
+        "optionColour": "coloured number",
+        "noSensor": "No sensor",
+        "sensors": "{count} sensors",
+        "nothingShown": "The widget shows no value",
+        "barsEach": "One bar each · the peak on the right",
+        "operation": "Operation: {agg}",
+        "missing": "Not present on this PC"
+      },
+      "agg": {
+        "sum": "sum",
+        "avg": "average",
+        "max": "maximum",
+        "each": "one by one"
+      },
+      "net": {
+        "download": "Download",
+        "upload": "Upload",
+        "downloadLabel": "download",
+        "uploadLabel": "upload"
+      },
+      "list": {
+        "section": "Layout",
+        "cells": "Put the values side by side in a grid",
+        "cellsTitle": "Label above and number below, two per row, like the details under a gauge"
+      },
+      "items": {
+        "details": "Details under the value",
+        "lines": "Lines",
+        "values": "Values",
+        "noLabel": "No label",
+        "lineColour": "Line colour",
+        "remove": "Remove {label}",
+        "edit": "Edit {label}",
+        "addDetail": "Add detail",
+        "addLine": "Add line",
+        "addValue": "Add value",
+        "linesHint": "Up to {max} lines. Each has its own strip, one below the other, with its own colour and full scale.",
+        "newDetail": "New detail",
+        "newLine": "New line",
+        "newValue": "New value",
+        "detailTitle": "Detail under the value",
+        "lineTitle": "Chart line",
+        "valueTitle": "List value"
+      },
+      "summary": {
+        "noSensor": "No sensor",
+        "missing": "Sensor not present on this PC",
+        "many": "{count} sensors · {agg}",
+        "usedTotal": "used / total",
+        "scale": "full scale {value}"
+      },
+      "span": {
+        "section": "Period",
+        "label": "Minutes in the chart",
+        "unit": "minutes",
+        "hint": "How much time the chart covers, from 1 to {max} minutes: the PC keeps the last {max} in memory, and they start again from zero when SideDeck restarts."
+      },
+      "duplicate": "Duplicate",
+      "duplicateTitle": "Duplicate (Ctrl+D)",
+      "dashboard": {
+        "section": "Dashboard",
+        "customise": "Customise dashboard",
+        "named": "“{name}”",
+        "unnamed": "Unnamed",
+        "grid": "{cols} × {rows} grid",
+        "pages": "{count} pages"
+      },
+      "gallery": {
+        "section": "Add a widget",
+        "hint": "Drag a widget onto the grid to place it straight away, or click it: it goes to the shelf, where you can set it up before placing it."
+      }
+    },
+    "value": {
+      "preview": "Preview",
+      "noLabel": "No label",
+      "highestBar": "The highest bar, right now",
+      "colourNow": "The colour right now",
+      "label": {
+        "section": "Label",
+        "sectionIcon": "Label and icon",
+        "field": "Label",
+        "lineHint": "Shown to the left of its strip, when the chart has more than one line."
+      },
+      "sensors": {
+        "section": "Sensors",
+        "bars": {
+          "one": "Bars · 1 sensor",
+          "other": "Bars · {count} sensors"
+        },
+        "widgetLabel": "widget value",
+        "add": "Add a sensor",
+        "choose": "Choose a sensor",
+        "warnNone": "▲ Without a sensor here, the card shows no value.",
+        "hintMany": "With more than one sensor you see a single number: their sum, average or maximum.",
+        "hintManyEach": "With more than one sensor you see a single number: their sum, average or maximum. Or all of them, one by one, in a row."
+      },
+      "total": {
+        "section": "Used / total",
+        "show": "Show as “used / total”",
+        "no": "No, just the value",
+        "of": "Yes: another sensor gives the total",
+        "free": "Yes: total = value + free part",
+        "warnEach": "▲ With values one by one the total isn't shown: choose another operation, or remove the total.",
+        "ofLabel": "total",
+        "freeLabel": "free part",
+        "ofEmpty": "Choose the sensor for the total",
+        "freeEmpty": "Choose the sensor for the free part"
+      },
+      "scale": {
+        "section": "Full scale",
+        "auto": "Automatic",
+        "autoWith": "Automatic ({max})",
+        "hintLine": "The value that takes the line to the top of its strip. Empty: the sensor type decides.",
+        "hintGauge": "The value that fills the whole arc. Empty: the sensor type decides.",
+        "hintBar": "The value that fills the whole bar. Empty: the sensor type decides.",
+        "hintBars": "The value that fills a full bar. Empty: the sensor type decides.",
+        "warnNone": "▲ This sensor type has no full scale of its own: without one, the line adapts to the values it has (the reference next to the chart shows how much).",
+        "bar": "Fill bar under the number"
+      },
+      "lineColour": {
+        "section": "Line colour",
+        "clear": "The colour of its place among the lines"
+      },
+      "colour": {
+        "section": "Colour by value",
+        "hintEach": "With values one by one, the highest decides the colour.",
+        "warnHidden": "▲ In this widget the colour shows on the bar or on the number: turn on the bar above, or “Colour the number too”."
+      }
+    },
+    "action": {
+      "title": "Button action",
+      "what": {
+        "section": "What it does",
+        "label": "What the button does",
+        "choose": "Choose an action"
+      },
+      "page": {
+        "section": "Page",
+        "label": "Page to open",
+        "deleted": "Page deleted",
+        "warnDeleted": "The page it led to has been deleted: choose another.",
+        "hint": "The device switches to that page, like swiping with a finger. It works even when the PC is off."
+      },
+      "show": {
+        "section": "Where",
+        "device": "Device",
+        "thisDevice": "This device",
+        "removed": "Device removed",
+        "page": "Page to show",
+        "hintSelf": "This button changes page on the device it sits on: “Go to a page” does that, and works even when the PC is off. Or choose another device.",
+        "hintUnpaired": "The device it changed page on is no longer paired: choose another.",
+        "hintLost": "The page it opened has been deleted: choose another.",
+        "hint": "Touching the button switches “{name}” to that page. The PC does it: it must be on, and the other device must have the dashboard open. Otherwise the button says it failed."
+      },
+      "media": {
+        "section": "Command",
+        "hintMic": "Turns the default Windows microphone off and on, for every program that uses it. A program that has been given a different microphone can still hear.",
+        "hintKeys": "These are the keyboard's media keys: the program that is playing receives them (Spotify, a video in the browser…), and the volume is the Windows volume.",
+        "hintFollows": "On the dashboard the key shows the real state of the PC: while muted it takes the crossed-out icon on red glass, in place of its own icon or image, and it also changes when mute is set from the PC. Here in the editor it stays as you set it up."
+      },
+      "keys": {
+        "section": "Shortcut",
+        "key": "Key",
+        "hint": "The button presses <b>{shortcut}</b>: the window in the foreground receives it, as if from the keyboard. Keys F13 to F24 don't exist on keyboards: they are the best ones to assign to a function in another program (Discord mute, OBS scenes…).",
+        "limits": "It doesn't reach windows opened as administrator, and Ctrl + Alt + Del can't be simulated."
+      },
+      "open": {
+        "section": "What to open",
+        "target": "Program, file, folder or web address",
+        "placeholder": "https://… or C:\\…\\program.exe",
+        "args": "Arguments (optional)",
+        "hintRun": "Like Windows “Run”: a web address opens in the browser, a file in its program. For a path, right-click the file in File Explorer and choose “Copy as path”, then paste it here.",
+        "hintUser": "It opens with your Windows user, without administrator permissions. The key takes the name and icon of the program or site by itself (the icon the site shows in the browser): you can change them in the panel, the name under “Title, subtitle and icon” and the icon under “Image”."
+      }
+    },
+    "thresholds": {
+      "remove": "Remove threshold",
+      "upTo": "up to",
+      "limit": "Threshold limit",
+      "above": "above",
+      "pickColour": "Choose the colour",
+      "blink": "Blinking in this band",
+      "blinkOn": "The widget blinks while the value stays in this band: click to turn it off",
+      "blinkOff": "Make the widget blink when the value is in this band",
+      "add": "Add threshold",
+      "addFirst": "Add colour thresholds",
+      "colourValue": "Colour the number too",
+      "now": "Right now it is <b>{value}</b>: limits are written in this unit.",
+      "bellHint": "The bell makes the widget blink while the value stays in that band.",
+      "hintNumber": "The number changes colour by value: for example green up to 60, yellow up to 80, red above.",
+      "hintLine": "The line changes colour by value: for example green up to 60, yellow up to 80, red above.",
+      "hintColour": "The colour changes by value: for example green up to 60, yellow up to 80, red above."
+    },
+    "sensors": {
+      "choose": "Choose a sensor",
+      "defaultLabel": "sensor",
+      "chosen": "Chosen sensors: {label}",
+      "missing": "Not present on this PC",
+      "change": "Change sensor",
+      "remove": "Remove {name}",
+      "add": "Add sensor",
+      "searchPlaceholder": "Search: temperature, gpu, fan…",
+      "searchLabel": "Search for a sensor",
+      "sameKind": "Only sensors of the same type: {type}",
+      "none": "No sensor matches.",
+      "operation": "Operation",
+      "agg": {
+        "sum": "Sum",
+        "avg": "Average",
+        "max": "Maximum",
+        "each": "List (a | b)"
+      }
+    },
+    "main": {
+      "badge": "Editor",
+      "thisPc": "This PC",
+      "device": "Device",
+      "deviceHint": "Each device has its own dashboard: choose which one to edit",
+      "optionOnline": "{name} · connected",
+      "optionScreen": "{name} · {w} × {h}",
+      "optionScreenOnline": "{name} · {w} × {h} · connected",
+      "connecting": "Connecting to the service…",
+      "sending": "Sending…",
+      "liveOn": "Live on “{name}”",
+      "notOpenHere": "Dashboard not open on this PC",
+      "notConnected": "“{name}” is not connected",
+      "settings": "Settings",
+      "settingsHint": "Settings: devices and local network, screen when the PC is off, backup, service status",
+      "saveRejected": "The service rejected the dashboard.",
+      "saveRetry": "Service unreachable, retrying…",
+      "changedOutside": "The dashboard was changed outside this editor: you're now seeing the updated one.",
+      "noRoom": "There's no free space on this page: move or shrink a widget, or use another page.",
+      "copyParked": "There's no free space on this page: the copy is on the shelf.",
+      "maxPages": "A dashboard can have up to {max} pages.",
+      "pageRemoved": "“{name}” deleted.",
+      "pageRemovedParked": {
+        "one": "“{name}” deleted: its widget is on the shelf.",
+        "other": "“{name}” deleted: its {count} widgets are on the shelf."
+      },
+      "noAnswer": "The service didn't respond.",
+      "resetDone": "Default dashboard restored."
+    },
+    "shelf": {
+      "title": "Shelf",
+      "widthLabel": "Shelf width",
+      "dropHere": "Drag it here to set it aside",
+      "dropNow": "Release to set it aside",
+      "emptyHint": "Drag widgets here to set them aside while you arrange the grid. You can also take your time resizing them here. They don't appear on the dashboard.",
+      "emptyHintPages": "Drag widgets here to set them aside while you arrange the grid. You can also take your time resizing them here. They don't appear on the dashboard, and from here they can move from one page to another.",
+      "hint": "They're the same size as on the grid. Click a widget to select it: pull the handles to resize it, drag it onto the grid to place it.",
+      "hintPages": "They're the same size as on the grid. Click a widget to select it: pull the handles to resize it, drag it onto the grid to place it on the open page."
+    },
+    "tabs": {
+      "label": "Dashboard pages",
+      "editLabel": "Edit {name}",
+      "editHint": "Edit the page: rename or delete it",
+      "add": "Add a page",
+      "addHint": "Add a page: on the device you swipe sideways between pages",
+      "maxPages": "A dashboard can have up to {max} pages"
+    },
+    "fill": {
+      "open": "Add a group of sensors",
+      "hint": "All the sensors of a component in one go (for example the processor threads), instead of finding them one by one. They join the list above like the others: you can then remove or reorder them one at a time.",
+      "component": "Component",
+      "choose": "Choose…",
+      "valueType": "Value type",
+      "none": "No sensors",
+      "allThere": "All already in the list",
+      "add": {
+        "one": "Add 1 sensor",
+        "other": "Add {count} sensors"
+      }
+    },
+    "icons": {
+      "label": "Icon",
+      "current": "Icon: {name}"
+    },
+    "look": {
+      "colour": "Key colour",
+      "noColour": "Dark glass, no colour",
+      "image": "Image",
+      "imageShown": "The key shows this instead of the icon.",
+      "imageRemove": "Remove",
+      "needsHelper": "Needs the SideDeck helper running in your Windows session",
+      "useSiteIcon": "Use the site's icon",
+      "useAppIcon": "Use the program's icon",
+      "pick": "Choose an image…",
+      "pickOther": "Choose another image…",
+      "hintSite": "The icon is the one the site shows in the browser. An image of your own is scaled down to fit the key; square with a transparent background works best.",
+      "hintApp": "The icon is the one Windows shows for that program. An image of your own is scaled down to fit the key; square with a transparent background works best.",
+      "hintNone": "A button that opens a program or a site can use its icon. An image of your own is scaled down to fit the key; square with a transparent background works best."
+    },
+    "ui": {
+      "remove": "Remove",
+      "colourByValue": "Changes colour by value",
+      "colourByValueBlink": "Changes colour by value, with blinking",
+      "moveLabel": "Move {name}: drag, or use the up and down arrow keys",
+      "moveHint": "Drag to move",
+      "resizeHint": "{label}: drag; double-click to return to the starting width",
+      "noColour": "No colour",
+      "customColour": "Other…",
+      "customColourHint": "Another colour"
+    },
+    "pair": {
+      "title": "Pair a device",
+      "noAnswer": "The service isn't responding.",
+      "preparing": "Preparing the code…",
+      "lanClosed": "The local network is closed: close this window and turn on <b>Local network access</b> in Settings, otherwise tablets and phones can't reach this PC.",
+      "noNetwork": "This PC doesn't appear to be connected to a local network.",
+      "joined": "“{name}” is paired",
+      "joinedHint": "From now on it gets in on its own, with no code.",
+      "another": "Pair another device",
+      "qrLabel": "QR code for pairing a device",
+      "step1": "Point the phone or tablet camera at the QR code: it pairs by itself.",
+      "step2Before": "Or, on the device, open",
+      "step2After": "and enter this code:",
+      "addressLabel": "Address of this PC",
+      "codeLabel": "Pairing code {code}",
+      "life": "Single use · expires in <b>{clock}</b>",
+      "expired": "Code expired",
+      "expiredHint": "A code lasts five minutes and works for one device only.",
+      "newCode": "New code",
+      "devices": "Paired devices"
+    },
+    "devices": {
+      "changeFailed": "Change failed: the service didn't respond.",
+      "removed": "“{name}” removed along with its dashboard: to get back in it will have to pair again.",
+      "online": "Connected now",
+      "offline": "Not connected",
+      "nameLabel": "Device name",
+      "rename": "Rename",
+      "pairedTodaySeenToday": "Paired today · last seen today",
+      "pairedTodaySeenOn": "Paired today · last seen {seen}",
+      "pairedOnSeenToday": "Paired {paired} · last seen today",
+      "pairedOnSeenOn": "Paired {paired} · last seen {seen}",
+      "motionTitle": "Widget animations on this device",
+      "motion": "Animations",
+      "motionAuto": "Automatic",
+      "motionOn": "Always",
+      "motionOff": "Never",
+      "removeTitle": "Removes the device and its dashboard",
+      "empty": "None yet. The dashboard is always visible from this PC; from other devices only after pairing."
+    },
+    "dashboard": {
+      "title": "Dashboard for “{name}”",
+      "name": "Name",
+      "namePlaceholder": "Unnamed",
+      "orientation": "Screen orientation",
+      "orientationAuto": "Follows the device",
+      "orientationLandscape": "Landscape",
+      "orientationPortrait": "Portrait",
+      "orientationHintPortrait": "Stays in portrait even when the device is rotated, where the device allows it; the preview here uses that orientation.",
+      "orientationHintLandscape": "Stays in landscape even when the device is rotated, where the device allows it; the preview here uses that orientation.",
+      "buttons": "Buttons",
+      "haptics": "Vibration on touch",
+      "hapticsLabel": "Vibration on touch for buttons",
+      "hapticsHint": "When you touch a button the device gives a short vibration; it gives two if the PC can't carry out the action. Android phones and tablets with vibration turned on do this: on other devices nothing changes.",
+      "grid": "Grid",
+      "misfitTall": "On this screen ({w} × {h}) the cells of this grid come out very narrow and tall: it's made for a screen in the other orientation.",
+      "misfitWide": "On this screen ({w} × {h}) the cells of this grid come out very wide and short: it's made for a screen in the other orientation.",
+      "fit": "Fit the grid to the screen: {cols} × {rows}",
+      "cols": "Columns",
+      "rows": "Rows",
+      "finer": "Finer grid",
+      "finerTitle": "Twice as many cells: every widget stays identical, but moves and resizes in half steps",
+      "coarser": "Coarser grid",
+      "coarserTitle": "Half as many cells: only possible if no widget sits on a half step",
+      "gridHint": "The grid and the spacing are the same for every page. With more cells, widgets move and resize in smaller steps. “Finer” and “coarser” leave everything on screen as it is; if you change the numbers by hand, widgets stay in the same cells and so change size.",
+      "spacing": "Spacing",
+      "gap": "Space between widgets (px)",
+      "padding": "Margin from the edge (px)",
+      "defaultSection": "Default dashboard",
+      "resetHint": "The current dashboard is replaced by the default one and can't be recovered: to keep it, save a backup first (Settings, “Backup” tab).",
+      "resetYes": "Yes, restore",
+      "resetNo": "No",
+      "reset": "Restore the default dashboard",
+      "gridRange": "Columns and rows can each be from 1 to {max} cells.",
+      "moved": {
+        "one": "{count} widget no longer fits: you'll find it on the shelf.",
+        "other": "{count} widgets no longer fit: you'll find them on the shelf."
+      },
+      "fitted": "Grid set to {cols} × {rows} cells.",
+      "fittedMoved": {
+        "one": "Grid set to {cols} × {rows} cells. {count} widget no longer fits: you'll find it on the shelf.",
+        "other": "Grid set to {cols} × {rows} cells. {count} widgets no longer fit: you'll find them on the shelf."
+      },
+      "rescaled": "Grid set to {cols} × {rows} cells: the widgets stayed where they were.",
+      "spacingRange": "Use a value from 0 to 64 pixels."
+    }
+  },
+  "service": {
+    "pair": {
+      "expired": "Code expired: create a new one on the PC.",
+      "tooManyTries": "Too many wrong attempts: create a new code on the PC.",
+      "invalid": "Invalid code.",
+      "tooManyDevices": "Too many paired devices: remove one on the PC."
+    },
+    "layout": {
+      "notObject": "The dashboard is not an object.",
+      "tooBig": "The dashboard is too large.",
+      "noGrid": "The grid is missing.",
+      "cols": "Invalid grid columns (1-48).",
+      "rows": "Invalid grid rows (1-48).",
+      "gap": "Invalid grid spacing (0-64).",
+      "padding": "Invalid grid margin (0-64).",
+      "orientation": "The screen orientation is not valid.",
+      "haptics": "The vibration on touch setting is not valid.",
+      "noPages": "The list of pages is missing.",
+      "pageCount": "There must be between 1 and {max} pages.",
+      "page": "Invalid page.",
+      "pageNoId": "A page has no identifier.",
+      "pageIdRepeated": "Repeated page identifier: {id}.",
+      "pageName": "The name of page {id} is not a text.",
+      "pageNoWidgets": "Page {id} has no list of widgets.",
+      "widget": "Invalid widget.",
+      "widgetNoId": "A widget has no identifier.",
+      "widgetIdRepeated": "Repeated widget identifier: {id}.",
+      "tooManyWidgets": "Too many widgets.",
+      "widgetNoType": "Widget {id} has no type.",
+      "widgetOutside": "Widget {id} is outside the grid.",
+      "buttonAction": "The action of button {id} is not valid.",
+      "buttonColor": "The colour of button {id} is not valid.",
+      "buttonImage": "The image of button {id} is not valid.",
+      "widgetDevice": "The device of widget {id} is not valid.",
+      "widgetOverlap": "Widget {id} overlaps another one."
+    },
+    "device": {
+      "notFound": "Device not found."
+    },
+    "image": {
+      "invalid": "This image can't be used on a key (PNG, 512 KB at most).",
+      "noTarget": "Nothing to open has been given.",
+      "unusable": "This icon can't be used."
+    },
+    "backup": {
+      "notBackup": "This file is not a SideDeck backup.",
+      "newer": "This backup was made with a newer version of SideDeck: update the program and try again.",
+      "older": "This backup was made with an earlier version of SideDeck, which had a single dashboard: it can no longer be restored.",
+      "dashboards": "The backup is damaged: the dashboards can't be read.",
+      "invalidDashboard": "A dashboard in the backup is not valid: {why}",
+      "images": "The backup is damaged: the images can't be read.",
+      "settings": "The backup is damaged: settings or devices can't be read.",
+      "empty": "This backup is empty: there is nothing to restore."
+    },
+    "lan": {
+      "notAdmin": "To change the firewall the service must run as administrator.",
+      "refused": "Windows Firewall refused the change: {why}",
+      "rule": "SideDeck sensor dashboard: access from the private local network."
+    },
+    "show": {
+      "unpaired": "The device whose page should change is no longer paired.",
+      "noPage": "The page to show no longer exists.",
+      "closed": "The other device doesn't have its dashboard open right now."
+    },
+    "pager": {
+      "noDevice": "The widget has no device to control yet."
+    },
+    "helper": {
+      "notRunning": "The SideDeck helper is not running.",
+      "noIcon": "Windows has no icon for this program.",
+      "timeout": "The helper didn't answer in time."
+    }
+  },
+  "helper": {
+    "tray": {
+      "unreachable": "SideDeck - service unreachable",
+      "editor": "Open the editor",
+      "dashboard": "Open the dashboard",
+      "connected": "Connected to the service",
+      "disconnected": "Service unreachable",
+      "quit": "Quit"
+    },
+    "audio": {
+      "noOutput": "Windows has no default audio output.",
+      "volume": "Windows didn't change the volume: {why}",
+      "noMic": "Windows has no default microphone.",
+      "micMute": "Windows didn't change the microphone mute: {why}"
+    },
+    "invalidCommand": "Invalid command.",
+    "spotifyRefused": "Spotify didn't accept the command.",
+    "icon": {
+      "site": "No icon could be taken from this site.",
+      "app": "Windows has no icon to show for this program."
+    },
+    "invalidLevel": "Invalid level.",
+    "invalidAction": "Invalid action.",
+    "invalidRequest": "Invalid request.",
+    "notOnPc": "This action doesn't run on the PC.",
+    "keysRefused": "Windows didn't accept the keys (screen locked?).",
+    "noTarget": "Nothing to open has been given.",
+    "openFailed": "“{target}” didn't open: {why}"
+  },
+  "refusal": {
+    "offline": "PC not connected",
+    "helper": "PC not ready"
+  },
+  "widget": {
+    "pager": {
+      "prev": "Previous page",
+      "next": "Next page"
+    },
+    "unavailable": "not available",
+    "bars": {
+      "peak": "peak"
+    },
+    "net": {
+      "title": "Network",
+      "download": "Download",
+      "upload": "Upload"
+    },
+    "volume": {
+      "label": "PC volume",
+      "unavailable": "Not available",
+      "levelMuted": "{level}%, muted",
+      "down": "Volume down",
+      "up": "Volume up",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "micMute": "Mute microphone",
+      "micUnmute": "Unmute microphone"
+    },
+    "spotify": {
+      "untitled": "Untitled",
+      "position": "Track position",
+      "positionOf": "{at} of {total}",
+      "shuffle": "Shuffle",
+      "previous": "Previous track",
+      "next": "Next track",
+      "pause": "Pause",
+      "resume": "Play",
+      "repeat": "Repeat",
+      "nothing": "Nothing playing"
+    }
+  },
+  "type": {
+    "pager": {
+      "label": "Page switcher",
+      "hint": "Two keys to flip through another device's dashboard, forwards and backwards, with its name above"
+    },
+    "gauge": {
+      "label": "Gauge",
+      "hint": "A value on an arc, with details below",
+      "value": "Value in the centre"
+    },
+    "value": {
+      "label": "Value",
+      "hint": "A large number, with an optional bar and details",
+      "value": "Value"
+    },
+    "list": {
+      "label": "List",
+      "hint": "Several values, one per row or side by side in a grid"
+    },
+    "clock": {
+      "label": "Clock",
+      "hint": "Time and date"
+    },
+    "button": {
+      "label": "Button",
+      "hint": "A key to tap: changes page, controls music and volume, presses a shortcut, opens a program or a website"
+    },
+    "fps": {
+      "label": "FPS",
+      "hint": "The frames per second of the game that is running, with minimum, average and maximum",
+      "value": "Value"
+    },
+    "spotify": {
+      "label": "Spotify",
+      "hint": "The track Spotify is playing on the PC: cover, position, pause, next and previous",
+      "note": "Nothing to set up: it shows what Spotify is playing on this PC. From the device that has this widget you can pause, change track, move within the track and open Spotify if it is closed."
+    },
+    "volume": {
+      "label": "Volume",
+      "hint": "The PC volume: a bar with the level, volume up and down, mute and microphone",
+      "note": "Nothing to set up: it shows the volume of this PC and whether the sound and the microphone are muted. From the device that has this widget you drag the bar to change the volume, and tap the keys to turn it up, turn it down, mute the sound and mute the microphone."
+    },
+    "chart": {
+      "label": "Chart over time",
+      "hint": "The last few minutes of a sensor, or of several sensors one below the other"
+    },
+    "bars": {
+      "label": "Bars",
+      "hint": "A group of sensors side by side",
+      "value": "Bars"
+    },
+    "net": {
+      "label": "Network",
+      "hint": "Download and upload, with a chart of the last few minutes"
+    },
+    "unknown": {
+      "label": "Widget"
+    }
+  },
+  "recipe": {
+    "disk": "Disk",
+    "frequency": "Frequency",
+    "power": "Power",
+    "hotSpot": "Hot spot",
+    "motherboard": "Motherboard",
+    "voltage": "Voltage",
+    "usage": "Usage",
+    "fan": "Fan",
+    "virtualMemory": "Virtual",
+    "dashboardName": "Default",
+    "threadLoad": "Load per thread",
+    "memory": "Memory",
+    "cpuGpuPower": "CPU + GPU power",
+    "processor": "Processor",
+    "processor5min": "Processor, last 5 minutes",
+    "ramUsed": "RAM in use",
+    "network": "Network",
+    "graphicsCard": "Graphics card",
+    "cpuTemp": "CPU temperature",
+    "gpuTemp": "GPU temperature",
+    "temperatures": "Temperatures",
+    "vramUsed": "VRAM in use",
+    "maximum": "Maximum",
+    "average": "Average",
+    "minimum": "Minimum",
+    "playPause": "Play / Pause"
+  },
+  "sensor": {
+    "net": {
+      "down": "Download",
+      "up": "Upload",
+      "hw": "Main network"
+    },
+    "fps": {
+      "hw": "Running game",
+      "now": "FPS now",
+      "min": "Minimum FPS (last minutes)",
+      "avg": "Average FPS (last minutes)",
+      "max": "Maximum FPS (last minutes)",
+      "frametime": "Frame time",
+      "frametime-max": "Slowest frame"
+    }
+  },
+  "app": {
+    "connecting": "Connecting to the PC…",
+    "starting": "Starting the sensors on the PC…",
+    "offline": "PC unreachable, trying again…",
+    "sensorError": "Sensor error: {error}",
+    "sensorErrorUnknown": "Sensor error: unknown",
+    "limitedSensors": "▲ Limited sensors: the PawnIO driver and administrator rights are needed",
+    "fullscreen": "Full screen",
+    "fullscreenExit": "Exit full screen",
+    "start": "Start",
+    "startHint": "Opens the dashboard in full screen.",
+    "noFullscreen": "On this device the browser can't go full screen.",
+    "keepAwake": "To keep the screen always on, use the device's own setting.",
+    "pages": "Pages",
+    "unknownWidget": "Unknown widget: {type}",
+    "pair": {
+      "title": "Pair this device",
+      "howTo": "On the PC open the SideDeck editor, then <b>Settings</b> and <b>Pair a device</b>: a 6-digit code will appear. Type it below.",
+      "codeLabel": "Pairing code",
+      "submit": "Pair",
+      "checking": "Checking…",
+      "once": "You only do this once: after that this device gets in by itself."
+    },
+    "idle": {
+      "label": "PC off or unreachable. It is {time}.",
+      "why": "PC off or unreachable · the dashboard restarts by itself"
+    }
+  },
+  "action": {
+    "kind": {
+      "page": "Go to a page",
+      "show": "Change page on another device",
+      "media": "Media, volume and microphone",
+      "keys": "Keyboard shortcut",
+      "open": "Open a program or website"
+    },
+    "media": {
+      "playPause": "Play / Pause",
+      "next": "Next track",
+      "prev": "Previous track",
+      "stop": "Stop",
+      "volUp": "Volume up",
+      "volDown": "Volume down",
+      "mute": "Mute",
+      "micMute": "Microphone"
+    },
+    "mod": {
+      "shift": "Shift"
+    },
+    "keyGroup": {
+      "function": "Function keys",
+      "letters": "Letters",
+      "numbers": "Numbers",
+      "other": "Other keys"
+    },
+    "key": {
+      "enter": "Enter",
+      "space": "Space",
+      "delete": "Delete",
+      "insert": "Insert",
+      "home": "Home",
+      "end": "End",
+      "pageUp": "Page Up",
+      "pageDown": "Page Down",
+      "up": "Up arrow",
+      "down": "Down arrow",
+      "left": "Left arrow",
+      "right": "Right arrow",
+      "printScreen": "Print Screen"
+    },
+    "describe": {
+      "none": "No action",
+      "noneSub": "Tapping it does nothing",
+      "page": "Go to “{page}”",
+      "pageSub": "Changes page on the device",
+      "pageGone": "The chosen page no longer exists",
+      "showSelf": "Change page on this same device",
+      "showSelfSub": "Use “Go to a page” here",
+      "deviceGone": "The chosen device no longer exists",
+      "showDevice": "Change page on “{device}”",
+      "elsewhere": "On another device",
+      "showPage": "“{device}”: go to “{page}”",
+      "showPageSub": "On another device, while the PC is on",
+      "micSub": "Windows microphone",
+      "mediaSub": "PC media and volume",
+      "keysSub": "Keyboard shortcut on the PC",
+      "openSub": "Opens on the PC",
+      "openArgsSub": "Opens on the PC · arguments: {args}",
+      "openMissingSub": "What to open hasn't been set"
+    },
+    "title": {
+      "page": "Page",
+      "media": "Media",
+      "open": "Open"
+    }
+  },
+  "lib": {
+    "layout": {
+      "page": "Page {n}"
+    },
+    "format": {
+      "sensor": {
+        "load": "Load",
+        "temperature": "Temperature",
+        "fan": "Fan",
+        "power": "Power",
+        "clock": "Frequency",
+        "voltage": "Voltage",
+        "current": "Current",
+        "data": "Data",
+        "smallData": "Memory",
+        "throughput": "Speed",
+        "fps": "Frames per second",
+        "frameTime": "Milliseconds per frame",
+        "control": "Control",
+        "level": "Level",
+        "factor": "Factor",
+        "flow": "Flow",
+        "energy": "Energy",
+        "noise": "Noise",
+        "humidity": "Humidity"
+      }
+    },
+    "icons": {
+      "none": "None",
+      "cpu": "Processor",
+      "gpu": "Graphics card",
+      "temp": "Temperature",
+      "memory": "Memory",
+      "network": "Network",
+      "chart": "Chart",
+      "bars": "Bars",
+      "bolt": "Power",
+      "disk": "Disk",
+      "board": "Motherboard",
+      "fan": "Fan",
+      "clock": "Frequency",
+      "down": "Incoming",
+      "up": "Outgoing",
+      "game": "Game",
+      "playPause": "Play / Pause",
+      "prev": "Previous",
+      "next": "Next",
+      "stop": "Stop",
+      "volume": "Sound",
+      "volumeLow": "Low sound",
+      "volUp": "Volume up",
+      "volDown": "Volume down",
+      "mute": "Mute",
+      "music": "Music",
+      "mic": "Microphone",
+      "micOff": "Microphone muted",
+      "page": "Page",
+      "keyboard": "Keyboard",
+      "launch": "Open",
+      "globe": "Website",
+      "folder": "Folder",
+      "chat": "Chat",
+      "camera": "Capture",
+      "home": "Home",
+      "star": "Favourite",
+      "power": "Power button",
+      "desktop": "Computer",
+      "graph": "Charts",
+      "screen": "Screen, page {n}"
+    },
+    "thresholds": {
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "red": "Red",
+      "blue": "Blue",
+      "cyan": "Cyan",
+      "purple": "Purple",
+      "white": "White"
+    },
+    "images": {
+      "refused": "The service didn't accept the image.",
+      "noAnswer": "The service isn't responding.",
+      "notImage": "This file isn't an image the browser can read.",
+      "failed": "The image couldn't be prepared."
+    },
+    "live": {
+      "deviceAndroid": "Android device",
+      "device": "Device",
+      "pairRefused": "Code not accepted.",
+      "pairNoAnswer": "The PC isn't responding: check that it is on and on the same network."
+    }
+  }
+}

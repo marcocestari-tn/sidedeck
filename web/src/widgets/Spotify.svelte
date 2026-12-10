@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import type { WidgetDef } from '../lib/layout';
   import { REFUSAL, ask, coverUrl, live, positionOf, type PlayerAsk } from '../lib/live.svelte';
   import Icon from './Icon.svelte';
@@ -131,7 +132,7 @@
       </div>
       <div class="side">
         <div class="words">
-          <span class="name">{song.title || 'Senza titolo'}</span>
+          <span class="name">{song.title || tr('widget.spotify.untitled')}</span>
           <span class="by" class:warn={!!refused}>{refused ?? song.artist}</span>
           {#if song.album && song.album !== song.title}<span class="album">{song.album}</span>{/if}
         </div>
@@ -143,11 +144,11 @@
               class:can={song.can.seek}
               role="slider"
               tabindex="-1"
-              aria-label="Punto del brano"
+              aria-label={tr('widget.spotify.position')}
               aria-valuemin={0}
               aria-valuemax={Math.round(song.duration)}
               aria-valuenow={Math.round(position)}
-              aria-valuetext="{clock(position)} di {clock(song.duration)}"
+              aria-valuetext={tr('widget.spotify.positionOf', { at: clock(position), total: clock(song.duration) })}
               onclick={seek}
             >
               <span class="track"><span class="fill" style:width="{done * 100}%"></span></span>
@@ -156,11 +157,11 @@
           </div>
         {/if}
         <div class="controls">
-          <span class="extra">{@render control('shuffle', 'shuffle', 'Riproduzione casuale', song.can.shuffle, song.shuffle)}</span>
-          <span class="back">{@render control('previous', 'prev', 'Brano precedente', song.can.previous)}</span>
-          {@render control('toggle', song.playing ? 'pause' : 'play', song.playing ? 'Pausa' : 'Riprendi', true, false, true)}
-          {@render control('next', 'next', 'Brano successivo', song.can.next)}
-          <span class="extra">{@render control('repeat', song.repeat === 'track' ? 'repeatone' : 'repeat', 'Ripeti', song.can.repeat, song.repeat !== 'none')}</span>
+          <span class="extra">{@render control('shuffle', 'shuffle', tr('widget.spotify.shuffle'), song.can.shuffle, song.shuffle)}</span>
+          <span class="back">{@render control('previous', 'prev', tr('widget.spotify.previous'), song.can.previous)}</span>
+          {@render control('toggle', song.playing ? 'pause' : 'play', song.playing ? tr('widget.spotify.pause') : tr('widget.spotify.resume'), true, false, true)}
+          {@render control('next', 'next', tr('widget.spotify.next'), song.can.next)}
+          <span class="extra">{@render control('repeat', song.repeat === 'track' ? 'repeatone' : 'repeat', tr('widget.spotify.repeat'), song.can.repeat, song.repeat !== 'none')}</span>
         </div>
       </div>
     </div>
@@ -171,7 +172,7 @@
       <span class="blank"><Icon name="music" /></span>
       <span class="words">
         <span class="name">Spotify</span>
-        <span class="by" class:warn={!!refused}>{refused ?? (live.status === 'live' ? 'Niente in riproduzione' : '')}</span>
+        <span class="by" class:warn={!!refused}>{refused ?? (live.status === 'live' ? tr('widget.spotify.nothing') : '')}</span>
       </span>
     </div>
   {/if}

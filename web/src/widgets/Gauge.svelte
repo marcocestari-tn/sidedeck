@@ -1,5 +1,6 @@
 <script lang="ts">
   import { live } from '../lib/live.svelte';
+  import { tr } from '../lib/i18n';
   import { indexOf, type WidgetDef } from '../lib/layout';
   import { fmt, naturalMax } from '../lib/format';
   import { read, rowsFor } from '../lib/rows';
@@ -56,7 +57,7 @@
         {shown.text}<tspan class="u" dx="1.5">{shown.unit}</tspan>
       </text>
       {#if !r.found && live.status === 'live'}
-        <text class="note" x="50" y="71" text-anchor="middle">non disponibile</text>
+        <text class="note" x="50" y="71" text-anchor="middle">{tr('widget.unavailable')}</text>
       {/if}
     </svg>
     {#if details.length}<Cells rows={details} />{/if}

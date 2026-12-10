@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import type { Layout } from '../lib/layout';
   import Dialog from './ui/Dialog.svelte';
   import Section from './ui/Section.svelte';
@@ -28,12 +29,12 @@
   }
 </script>
 
-<Dialog title="Pagina {index + 1} di {doc.pages.length}" {onclose} onremove={only ? undefined : onremove} removeText="Elimina pagina" removeConfirm="Conferma">
-  <Section title="Nome">
-    <input class="ui-input" type="text" maxlength="40" value={page.name ?? ''} oninput={(e) => rename(e.currentTarget.value)} placeholder="Pagina {index + 1}" aria-label="Nome della pagina" />
+<Dialog title={tr('editor.page.title', { n: index + 1, total: doc.pages.length })} {onclose} onremove={only ? undefined : onremove} removeText={tr('editor.page.remove')} removeConfirm={tr('common.confirm')}>
+  <Section title={tr('editor.page.name')}>
+    <input class="ui-input" type="text" maxlength="40" value={page.name ?? ''} oninput={(e) => rename(e.currentTarget.value)} placeholder={tr('editor.page.placeholder', { n: index + 1 })} aria-label={tr('editor.page.nameLabel')} />
     <p class="ui-hint">
-      Facoltativo: serve a riconoscerla tra le schede.
-      {only ? "È l'unica pagina della dashboard, quindi non si può eliminare." : "Eliminando la pagina i suoi widget non si perdono: finiscono nell'appoggio."}
+      {tr('editor.page.hint')}
+      {only ? tr('editor.page.hintOnly') : tr('editor.page.hintRemove')}
     </p>
   </Section>
 </Dialog>

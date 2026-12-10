@@ -17,11 +17,13 @@
     <Product>SideDeck</Product>
     <AssemblyTitle>SideDeck - azioni dei pulsanti</AssemblyTitle>
     <Description>Esegue sul PC le azioni dei pulsanti della dashboard SideDeck</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\SideDeck.Shared\*.cs" LinkBase="Shared" />
+    <!-- I testi, un file per lingua: gli stessi del servizio, nella stessa cartella. -->
+    <Content Include="..\..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- L'audio di Windows (uscita e microfoni predefiniti, muto): PcAudio.cs. La versione è fissata: le 3.x

@@ -1,3 +1,4 @@
+using SideDeck;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -145,7 +146,7 @@ static class Tray
     private static string EditorUrl => $"http://localhost:{_port}/editor";
     private static string DashboardUrl => $"http://localhost:{_port}/";
 
-    private static string TipFor(bool connected) => connected ? "SideDeck" : "SideDeck - servizio non raggiungibile";
+    private static string TipFor(bool connected) => connected ? "SideDeck" : Texts.T("helper.tray.unreachable");
 
     private static bool Connected()
     {
@@ -219,12 +220,12 @@ static class Tray
         _menuOpen = true;
         try
         {
-            AppendMenuW(menu, MF_STRING, IdEditor, "Apri l'editor");
-            AppendMenuW(menu, MF_STRING, IdDashboard, "Apri la dashboard");
+            AppendMenuW(menu, MF_STRING, IdEditor, Texts.T("helper.tray.editor"));
+            AppendMenuW(menu, MF_STRING, IdDashboard, Texts.T("helper.tray.dashboard"));
             AppendMenuW(menu, MF_SEPARATOR, 0, null);
-            AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, Connected() ? "Collegato al servizio" : "Servizio non raggiungibile");
+            AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, Connected() ? Texts.T("helper.tray.connected") : Texts.T("helper.tray.disconnected"));
             AppendMenuW(menu, MF_SEPARATOR, 0, null);
-            AppendMenuW(menu, MF_STRING, IdQuit, "Esci");
+            AppendMenuW(menu, MF_STRING, IdQuit, Texts.T("helper.tray.quit"));
             SetMenuDefaultItem(menu, IdEditor, 0); // in grassetto: è quello che fa il doppio clic
 
             GetCursorPos(out var at);

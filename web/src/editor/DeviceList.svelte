@@ -7,6 +7,7 @@
   import Button from './ui/Button.svelte';
   import Glyph from './ui/Glyph.svelte';
   import Rows from './ui/Rows.svelte';
+  import { language, tr } from '../lib/i18n';
 
   // L'elenco dei dispositivi abbinati, uguale ovunque compaia: nome, animazioni, rimozione.
   let {
@@ -36,7 +37,7 @@
       onstate(await res.json());
       return true;
     } catch {
-      say('Modifica non riuscita: il servizio non ha risposto.');
+      say(tr('editor.devices.changeFailed'));
       return false;
     }
   }
@@ -70,12 +71,23 @@
 
   async function remove(d: Device) {
 
-    if (await send('DELETE', d.id)) say(`«${d.name}» rimosso insieme alla sua dashboard: per rientrare dovrà abbinarsi di nuovo.`);
+    if (await send('DELETE', d.id)) say(tr('editor.devices.removed', { name: d.name }));
   }
 
-  function when(iso: string): string {
+  /** Il giorno scritto corto; niente se è oggi. */
+  function when(iso: string): string | null {
     const d = new Date(iso);
-    return d.toDateString() === new Date().toDateString() ? 'oggi' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    return d.toDateString() === new Date().toDateString() ? null : d.toLocaleDateString(language(), { day: 'numeric', month: 'short' });
+  }
+
+  /** Da quando è abbinato e quando si è visto l'ultima volta: una frase intera per ogni caso. */
+  function meta(d: Device): string {
+    const paired = when(d.created);
+    const seen = when(d.lastSeen);
+    if (paired && seen) return tr('editor.devices.pairedOnSeenOn', { paired, seen });
+    if (paired) return tr('editor.devices.pairedOnSeenToday', { paired });
+    if (seen) return tr('editor.devices.pairedTodaySeenOn', { seen });
+    return tr('editor.devices.pairedTodaySeenToday');
   }
 </script>
 
@@ -83,7 +95,7 @@
   <Rows>
     {#each devices as d (d.id)}
       <li class="ui-box">
-        <span class="dot" class:on={d.online} title={d.online ? 'Collegato adesso' : 'Non collegato'}></span>
+        <span class="dot" class:on={d.online} title={d.online ? tr('editor.devices.online') : tr('editor.devices.offline')}></span>
         <div class="who">
           {#if editing === d.id}
             <input
@@ -91,34 +103,34 @@
               class="rename"
               type="text"
               maxlength="40"
-              aria-label="Nome del dispositivo"
+              aria-label={tr('editor.devices.nameLabel')}
               bind:value={draft}
               onkeydown={(e) => nameKey(e, d)}
               onblur={() => saveName(d)}
             />
           {:else}
-            <button class="name" onclick={() => rename(d)} title="Cambia nome">
+            <button class="name" onclick={() => rename(d)} title={tr('editor.devices.rename')}>
               <span>{d.name}</span>
               <Glyph name="pencil" size={13} />
             </button>
           {/if}
-          <span class="meta">{d.online ? 'Collegato adesso' : `Abbinato ${when(d.created)} · visto ${when(d.lastSeen)}`}</span>
+          <span class="meta">{d.online ? tr('editor.devices.online') : meta(d)}</span>
         </div>
-        <label class="motion" title="Animazioni dei widget su questo dispositivo">
-          <span>Animazioni</span>
+        <label class="motion" title={tr('editor.devices.motionTitle')}>
+          <span>{tr('editor.devices.motion')}</span>
           <select class="ui-input small" value={d.motion} onchange={(e) => send('PUT', d.id, { motion: e.currentTarget.value })}>
-            <option value="auto">Automatiche</option>
-            <option value="on">Sempre</option>
-            <option value="off">Mai</option>
+            <option value="auto">{tr('editor.devices.motionAuto')}</option>
+            <option value="on">{tr('editor.devices.motionOn')}</option>
+            <option value="off">{tr('editor.devices.motionOff')}</option>
           </select>
         </label>
         <!-- Un dispositivo tolto perde la sua dashboard e deve abbinarsi di nuovo: per questo il pulsante ha un nome scritto e chiede conferma. -->
-        <Button small variant="danger" icon="trash" confirm="Conferma" title="Rimuove il dispositivo e la sua dashboard" onclick={() => remove(d)}>Rimuovi</Button>
+        <Button small variant="danger" icon="trash" confirm={tr('common.confirm')} title={tr('editor.devices.removeTitle')} onclick={() => remove(d)}>{tr('common.remove')}</Button>
       </li>
     {/each}
   </Rows>
 {:else}
-  <p class="ui-hint">Ancora nessuno. Da questo PC la dashboard si vede sempre; dagli altri dispositivi solo dopo l'abbinamento.</p>
+  <p class="ui-hint">{tr('editor.devices.empty')}</p>
 {/if}
 
 <style>

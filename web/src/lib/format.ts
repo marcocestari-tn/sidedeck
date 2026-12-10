@@ -1,3 +1,5 @@
+import { tr } from './i18n';
+
 export type Formatted = { text: string; unit: string };
 
 const NA: Formatted = { text: '–', unit: '' };
@@ -37,25 +39,25 @@ export function fmt(v: number | null | undefined, type: string | undefined): For
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  Load: 'Carico',
-  Temperature: 'Temperatura',
-  Fan: 'Ventola',
-  Power: 'Potenza',
-  Clock: 'Frequenza',
-  Voltage: 'Tensione',
-  Current: 'Corrente',
-  Data: 'Dati',
-  SmallData: 'Memoria',
-  Throughput: 'Velocità',
-  Fps: 'Fotogrammi al secondo',
-  FrameTime: 'Millisecondi per fotogramma',
-  Control: 'Regolazione',
-  Level: 'Livello',
-  Factor: 'Fattore',
-  Flow: 'Flusso',
-  Energy: 'Energia',
-  Noise: 'Rumore',
-  Humidity: 'Umidità',
+  Load: tr('lib.format.sensor.load'),
+  Temperature: tr('lib.format.sensor.temperature'),
+  Fan: tr('lib.format.sensor.fan'),
+  Power: tr('lib.format.sensor.power'),
+  Clock: tr('lib.format.sensor.clock'),
+  Voltage: tr('lib.format.sensor.voltage'),
+  Current: tr('lib.format.sensor.current'),
+  Data: tr('lib.format.sensor.data'),
+  SmallData: tr('lib.format.sensor.smallData'),
+  Throughput: tr('lib.format.sensor.throughput'),
+  Fps: tr('lib.format.sensor.fps'),
+  FrameTime: tr('lib.format.sensor.frameTime'),
+  Control: tr('lib.format.sensor.control'),
+  Level: tr('lib.format.sensor.level'),
+  Factor: tr('lib.format.sensor.factor'),
+  Flow: tr('lib.format.sensor.flow'),
+  Energy: tr('lib.format.sensor.energy'),
+  Noise: tr('lib.format.sensor.noise'),
+  Humidity: tr('lib.format.sensor.humidity'),
 };
 
 /** Nome in italiano del tipo di sensore. */

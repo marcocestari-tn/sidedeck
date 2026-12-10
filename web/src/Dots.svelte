@@ -1,5 +1,6 @@
 <script lang="ts">
   import { DOTS_BAND, pageName, type Page } from './lib/layout';
+  import { tr } from './lib/i18n';
 
   // I pallini delle pagine, nella fascia in fondo allo schermo: uno per pagina, più largo quello della pagina
   // che si guarda. Li mostra chi ha più di una pagina (la dashboard e l'anteprima dell'editor): con una sola
@@ -7,7 +8,7 @@
   let { pages, current, onpick }: { pages: Page[]; current: number; onpick: (index: number) => void } = $props();
 </script>
 
-<nav class="dots" style:height="{DOTS_BAND}px" aria-label="Pagine">
+<nav class="dots" style:height="{DOTS_BAND}px" aria-label={tr('app.pages')}>
   {#each pages as page, i (page.id)}
     <button class:on={i === current} onclick={() => onpick(i)} aria-label={pageName(page, i)} aria-current={i === current ? 'page' : undefined}></button>
   {/each}

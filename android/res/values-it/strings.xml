@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I testi del guscio Android in italiano. Quelli di partenza (inglese) stanno in values/strings.xml. -->
+<resources>
+    <string name="searching">Cerco SideDeck sulla rete…</string>
+    <string name="not_found_title">Non trovo SideDeck</string>
+    <string name="not_found_message">Il PC deve essere acceso, sulla stessa rete, e con «Accesso dalla rete locale» attivo nelle impostazioni di SideDeck. Se è tutto a posto puoi scrivere qui il suo indirizzo: è quello che l\'editor mostra in «Abbina un dispositivo».</string>
+    <string name="search_again">Cerca di nuovo</string>
+    <string name="open">Apri</string>
+    <string name="channel">Collegamento con il PC</string>
+    <string name="waiting">Aspetta il PC: riaccende lo schermo quando torna.</string>
+</resources>

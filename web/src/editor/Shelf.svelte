@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { tr } from '../lib/i18n';
   import type { Layout, WidgetDef } from '../lib/layout';
   import { minFor, typeInfo } from '../lib/widgetTypes';
   import { widgetComponents } from '../widgets';
@@ -122,18 +123,18 @@
 <svelte:window bind:innerWidth={windowW} />
 
 <aside class="shelf" class:target class:armed style:width="{width}px" data-shelf>
-  <Resizer bind:width={() => width, (v) => (wanted = v)} min={MIN} {max} initial={INITIAL} label="Larghezza dell'appoggio" />
-  <h3>Appoggio</h3>
+  <Resizer bind:width={() => width, (v) => (wanted = v)} min={MIN} {max} initial={INITIAL} label={tr('editor.shelf.widthLabel')} />
+  <h3>{tr('editor.shelf.title')}</h3>
   {#if armed}
     <div class="drop">
       <Glyph name="drop" size={26} />
-      <span>{target ? 'Rilascia per metterlo da parte' : 'Trascinalo qui per metterlo da parte'}</span>
+      <span>{target ? tr('editor.shelf.dropNow') : tr('editor.shelf.dropHere')}</span>
     </div>
   {/if}
   {#if parked.length === 0}
-    <p class="ui-hint">Trascina qui i widget per metterli da parte mentre sistemi la griglia. Qui li puoi anche ridimensionare con calma. Sulla dashboard non si vedono{doc.pages.length > 1 ? ', e da qui passano da una pagina all\'altra' : ''}.</p>
+    <p class="ui-hint">{doc.pages.length > 1 ? tr('editor.shelf.emptyHintPages') : tr('editor.shelf.emptyHint')}</p>
   {:else}
-    <p class="ui-hint">Sono grandi come sulla griglia. Un clic sceglie un widget: tira le maniglie per ridimensionarlo, trascinalo sulla griglia per piazzarlo{doc.pages.length > 1 ? ' nella pagina aperta' : ''}.</p>
+    <p class="ui-hint">{doc.pages.length > 1 ? tr('editor.shelf.hintPages') : tr('editor.shelf.hint')}</p>
   {/if}
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->

@@ -47,7 +47,9 @@ public sealed class SensorHub : IHostedService, IDisposable
 
     private sealed class Entry
     {
-        public required SensorDto Dto { get; init; }
+        public required SensorDto Dto { get; set; }
+        /// <summary>Per i sensori calcolati qui: le chiavi (nei file di lingua) del nome e del componente.</summary>
+        public (string Name, string Hw)? Keys { get; init; }
         public ISensor? Sensor { get; init; }
         public Func<float?>? Compute { get; init; }
         /// <summary>Sensore che senza driver restituisce un valore falso (es. 0 W) invece di niente.</summary>
@@ -272,6 +274,23 @@ public sealed class SensorHub : IHostedService, IDisposable
 
     // ---------- catalogo ----------
 
+    /// <summary>
+    /// La lingua è cambiata: i sensori calcolati qui prendono il nome nuovo, e le ricette (layout predefinito, widget
+    /// di esempio) si rifanno con i testi nuovi. Le pagine si ricaricano da sole e li ritrovano.
+    /// </summary>
+    public void Relabel()
+    {
+        List<Entry> entries;
+        lock (_gate)
+        {
+            if (_state != "running") return;
+            entries = _entries;
+        }
+        foreach (var e in entries)
+            if (e.Keys is { } keys) e.Dto = e.Dto with { Name = Texts.T(keys.Name), Hw = Texts.T(keys.Hw) };
+        _dashboards.SetCatalog(entries.Select(e => e.Dto).ToList());
+    }
+
     private void BuildCatalog()
     {
         var entries = new List<Entry>();
@@ -308,28 +327,31 @@ public sealed class SensorHub : IHostedService, IDisposable
         // Sensori calcolati dal servizio: traffico della scheda di rete principale, scelta a runtime.
         entries.Add(new Entry
         {
-            Dto = new SensorDto("/sidedeck/net/down", "Download", "Rete principale", "SideDeck", "Throughput"),
+            Dto = new SensorDto("/sidedeck/net/down", Texts.T("sensor.net.down"), Texts.T("sensor.net.hw"), "SideDeck", "Throughput"),
+            Keys = ("sensor.net.down", "sensor.net.hw"),
             Compute = () => NicThroughput("Download Speed"),
         });
         entries.Add(new Entry
         {
-            Dto = new SensorDto("/sidedeck/net/up", "Upload", "Rete principale", "SideDeck", "Throughput"),
+            Dto = new SensorDto("/sidedeck/net/up", Texts.T("sensor.net.up"), Texts.T("sensor.net.hw"), "SideDeck", "Throughput"),
+            Keys = ("sensor.net.up", "sensor.net.hw"),
             Compute = () => NicThroughput("Upload Speed"),
         });
 
         // Fotogrammi al secondo del gioco in esecuzione, contati dagli eventi di Windows (vedi FpsMonitor).
-        void Fps(string id, string name, Func<float?> value, string type = "Fps") => entries.Add(new Entry
+        void Fps(string id, Func<float?> value, string type = "Fps") => entries.Add(new Entry
         {
-            Dto = new SensorDto($"/sidedeck/fps/{id}", name, "Gioco in esecuzione", "SideDeck", type),
+            Dto = new SensorDto($"/sidedeck/fps/{id}", Texts.T($"sensor.fps.{id}"), Texts.T("sensor.fps.hw"), "SideDeck", type),
+            Keys = ($"sensor.fps.{id}", "sensor.fps.hw"),
             Compute = value,
         });
-        Fps("now", "FPS adesso", () => _fps.Now);
-        Fps("min", "FPS minimi (ultimi minuti)", () => _fps.Min);
-        Fps("avg", "FPS medi (ultimi minuti)", () => _fps.Avg);
-        Fps("max", "FPS massimi (ultimi minuti)", () => _fps.Max);
+        Fps("now", () => _fps.Now);
+        Fps("min", () => _fps.Min);
+        Fps("avg", () => _fps.Avg);
+        Fps("max", () => _fps.Max);
         // Gli stessi fotogrammi in millisecondi: quanto dura in media, e il più lento (lo scatto) dell'ultima lettura.
-        Fps("frametime", "Tempo per fotogramma", () => _fps.FrameTime, "FrameTime");
-        Fps("frametime-max", "Fotogramma più lento", () => _fps.FrameWorst, "FrameTime");
+        Fps("frametime", () => _fps.FrameTime, "FrameTime");
+        Fps("frametime-max", () => _fps.FrameWorst, "FrameTime");
 
         var history = new float[entries.Count][];
         for (var i = 0; i < history.Length; i++)

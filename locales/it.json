@@ -1,0 +1,998 @@
+{
+  "$language": "Italiano",
+  "common": {
+    "confirm": "Conferma",
+    "failed": "Non riuscito",
+    "done": "Fatto",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "remove": "Rimuovi",
+    "close": "Chiudi",
+    "edit": "Modifica"
+  },
+  "editor": {
+    "page": {
+      "title": "Pagina {n} di {total}",
+      "remove": "Elimina pagina",
+      "name": "Nome",
+      "placeholder": "Pagina {n}",
+      "nameLabel": "Nome della pagina",
+      "hint": "Facoltativo: serve a riconoscerla tra le schede.",
+      "hintOnly": "È l'unica pagina della dashboard, quindi non si può eliminare.",
+      "hintRemove": "Eliminando la pagina i suoi widget non si perdono: finiscono nell'appoggio."
+    },
+    "settings": {
+      "language": {
+        "section": "Lingua",
+        "title": "Lingua di SideDeck",
+        "label": "Lingua di SideDeck",
+        "hint": "Vale per l'editor, per le dashboard di tutti i dispositivi e per l'icona accanto all'orologio di Windows. I nomi che hai scritto tu (titoli, etichette, pagine) restano come sono."
+      },
+      "title": "Impostazioni",
+      "tabsLabel": "Sezioni delle impostazioni",
+      "tabs": {
+        "devices": "Dispositivi",
+        "screen": "Schermo",
+        "backup": "Backup",
+        "service": "Servizio"
+      },
+      "noAnswer": "Il servizio non risponde. Nuovo tentativo in corso…",
+      "changeFailed": "Modifica non riuscita: il servizio non ha risposto.",
+      "lan": {
+        "section": "Rete locale",
+        "title": "Accesso dalla rete locale",
+        "label": "Accesso dalla rete locale",
+        "reading": "Leggo lo stato…",
+        "changing": "Cambio in corso…",
+        "open": "Aperto: tablet e telefoni della tua rete raggiungono questo PC. I dati li vede solo chi è abbinato.",
+        "closed": "Chiuso: la dashboard si vede solo da questo PC e nel firewall di Windows non c'è nessuna regola.",
+        "needsAdmin": "Per aprire o chiudere il firewall il servizio deve girare come amministratore.",
+        "address": "Indirizzo da aprire sul dispositivo",
+        "copy": "Copia",
+        "copied": "Copiato",
+        "noNetwork": "Nessuna rete collegata: controlla cavo o Wi-Fi del PC.",
+        "firewallHint": "Il firewall lascia passare solo i dispositivi della stessa rete, e solo se in Windows la rete è impostata come privata.",
+        "failed": "Modifica non riuscita.",
+        "serviceSilent": "Il servizio non ha risposto.",
+        "opened": "Rete locale aperta: i dispositivi abbinati possono collegarsi.",
+        "shut": "Rete locale chiusa: la dashboard si vede solo da questo PC."
+      },
+      "paired": {
+        "section": "Dispositivi abbinati",
+        "pair": "Abbina un dispositivo…",
+        "hint": "Il nome si cambia cliccandoci sopra. <b>Animazioni automatiche</b>: movimento fluido sui computer, valori a scatto su tablet e telefoni. Su un tablet economico le animazioni impegnavano la grafica del browser per più di un core intero (115% contro 20% senza): scegli <b>Sempre</b> solo su dispositivi veloci.",
+        "loading": "Carico l'elenco…"
+      },
+      "idle": {
+        "section": "Quando il PC è spento",
+        "title": "Mostra l'orologio",
+        "label": "Mostra l'orologio quando il PC è spento",
+        "hint": "Se il PC non risponde da una decina di secondi, al posto dei widget fermi compare un orologio scuro che ogni minuto cambia posizione. Quando il PC torna, torna la dashboard. Vale per le pagine già aperte: a PC spento non se ne possono aprire di nuove."
+      },
+      "backup": {
+        "saveSection": "Salva",
+        "saveTitle": "Salva un backup",
+        "saveButton": "Salva backup…",
+        "saveHint": "Un solo file con le dashboard di tutti i dispositivi, le impostazioni e i dispositivi abbinati. Lo metti dove vuoi: una chiavetta, il cloud, un altro disco.",
+        "fileType": "Backup di SideDeck",
+        "saved": "Backup salvato: {name}",
+        "savedToDownloads": "Backup salvato nei download: {name}",
+        "saveFailed": "Backup non riuscito: il servizio non ha risposto.",
+        "restoreSection": "Ripristina",
+        "restoreTitle": "Ripristina da un backup",
+        "chooseFile": "Scegli file…",
+        "restoreHint": "Scegli un file salvato da qui. Prima di applicarlo vedi cosa contiene; finché non confermi non cambia niente.",
+        "notBackup": "«{file}» non è un backup di SideDeck.",
+        "tooOld": "«{file}» è un backup di una versione precedente di SideDeck, che aveva una dashboard sola: non si può più ripristinare.",
+        "tooNew": "«{file}» è un backup di una versione più recente di SideDeck: aggiorna il programma e riprova.",
+        "untouched": "Non presente nel file: resta com’è adesso",
+        "dashboards": "Dashboard",
+        "allDefault": "Tutte predefinite",
+        "thisPc": "Questo PC",
+        "device": "Dispositivo",
+        "unpairedDevice": "Dispositivo non più abbinato",
+        "dashboardSummary": {
+          "one": "{name} ({count} widget)",
+          "other": "{name} ({count} widget)"
+        },
+        "dashboardSummaryPages": {
+          "one": "{name} ({pages} pagine, {count} widget)",
+          "other": "{name} ({pages} pagine, {count} widget)"
+        },
+        "idleClock": "Orologio a PC spento",
+        "on": "Acceso",
+        "off": "Spento",
+        "settings": "Impostazioni",
+        "devices": "Dispositivi abbinati",
+        "noDevices": "Nessuno",
+        "contentLabel": "Contenuto del backup scelto",
+        "savedOn": "Salvato il {date}",
+        "noDate": "Data del salvataggio non indicata",
+        "dropped": {
+          "one": "Un dispositivo abbinato adesso non è nel backup e verrà scollegato: {names}. Per rientrare andranno abbinati di nuovo.",
+          "other": "Questi dispositivi abbinati adesso non sono nel backup e verranno scollegati: {names}. Per rientrare andranno abbinati di nuovo."
+        },
+        "restoring": "Ripristino…",
+        "restore": "Ripristina questo backup",
+        "restoreFailed": "Ripristino non riuscito.",
+        "restoreNoAnswer": "Ripristino non riuscito: il servizio non ha risposto.",
+        "restored": "Backup ripristinato.",
+        "warning": "Un ripristino sostituisce le dashboard, le impostazioni e i dispositivi di adesso, e non si torna indietro: conviene salvare un backup prima.",
+        "notIncluded": "<b>Cosa non c'è nel backup</b>: l'apertura della rete locale (è una regola del firewall di Windows: si riapre da «Dispositivi») e le chiavi dei dispositivi, di cui c'è solo l'impronta: con il file nessuno può entrare al posto loro."
+      },
+      "service": {
+        "section": "Stato",
+        "sensors": "Sensori",
+        "clients": "Pagine collegate adesso",
+        "port": "Porta",
+        "sensorsStarting": "In avvio…",
+        "sensorsError": "Errore di lettura",
+        "sensorsFull": "Tutti disponibili",
+        "sensorsLimited": "Limitati",
+        "notElevated": "Il servizio non gira come amministratore: mancano temperature e potenza del processore e i sensori della scheda madre.",
+        "noDriver": "Il driver PawnIO non è installato: mancano temperature e potenza del processore e i sensori della scheda madre.",
+        "thirdParty": "Componenti di terze parti",
+        "credits": "I sensori sono letti con <a1>LibreHardwareMonitor</a1> (licenza MPL 2.0) e con il driver <a2>PawnIO</a2> di namazso (licenza GPL 2)."
+      }
+    },
+    "inspector": {
+      "closeTitle": "Chiudi (Esc)",
+      "parked": {
+        "hint": "È nell'appoggio ({w} × {h} blocchi): lì lo ridimensioni con le maniglie. Sulla dashboard non si vede finché non lo piazzi (anche trascinandolo sulla griglia).",
+        "place": "Piazza nel primo spazio libero"
+      },
+      "heading": {
+        "section": "Titolo, sottotitolo e icona",
+        "titlePlaceholder": "Senza titolo",
+        "title": "Titolo",
+        "subtitlePlaceholder": "Sottotitolo (facoltativo)",
+        "subtitle": "Sottotitolo"
+      },
+      "target": {
+        "section": "Dispositivo da comandare",
+        "choose": "Scegli il dispositivo",
+        "thisDevice": "Questo dispositivo",
+        "removed": "Dispositivo rimosso",
+        "name": "Nome sul widget",
+        "hint": "I due tasti fanno passare quel dispositivo alla pagina prima o a quella dopo; dopo l'ultima si torna alla prima. Il nome è quello che si legge sul widget: nasce uguale a quello del dispositivo.",
+        "warnNone": "▲ Finché non scegli un dispositivo i tasti non fanno niente.",
+        "warnOnePage": "▲ Quel dispositivo ha una pagina sola: non c'è niente da sfogliare."
+      },
+      "action": {
+        "section": "Azione",
+        "edit": "Modifica l'azione",
+        "helperOff": "Il programma di SideDeck che esegue sul PC le azioni dei pulsanti non è in esecuzione: toccando il pulsante non succede niente. Parte da solo quando accedi a Windows.",
+        "lastFailed": "L'ultima volta che è stato toccato non ha funzionato. {note}"
+      },
+      "value": {
+        "edit": "Modifica: {what}",
+        "options": "Con {options}.",
+        "optionScale": "fondo scala {value}",
+        "optionBar": "barra sotto il numero",
+        "optionColour": "numero colorato",
+        "noSensor": "Nessun sensore",
+        "sensors": "{count} sensori",
+        "nothingShown": "Sul widget non si vede nessun valore",
+        "barsEach": "Una barra ciascuno · a destra il picco",
+        "operation": "Operazione: {agg}",
+        "missing": "Non presente su questo PC"
+      },
+      "agg": {
+        "sum": "somma",
+        "avg": "media",
+        "max": "massimo",
+        "each": "uno per uno"
+      },
+      "net": {
+        "download": "Download",
+        "upload": "Upload",
+        "downloadLabel": "download",
+        "uploadLabel": "upload"
+      },
+      "list": {
+        "section": "Disposizione",
+        "cells": "Affianca i valori in una griglia",
+        "cellsTitle": "Etichetta sopra e numero sotto, due per riga, come i dettagli sotto un indicatore"
+      },
+      "items": {
+        "details": "Dettagli sotto il valore",
+        "lines": "Linee",
+        "values": "Valori",
+        "noLabel": "Senza etichetta",
+        "lineColour": "Colore della linea",
+        "remove": "Togli {label}",
+        "edit": "Modifica {label}",
+        "addDetail": "Aggiungi dettaglio",
+        "addLine": "Aggiungi linea",
+        "addValue": "Aggiungi valore",
+        "linesHint": "Fino a {max} linee. Ognuna ha la sua striscia, una sotto l'altra, con il suo colore e il suo fondo scala.",
+        "newDetail": "Nuovo dettaglio",
+        "newLine": "Nuova linea",
+        "newValue": "Nuovo valore",
+        "detailTitle": "Dettaglio sotto il valore",
+        "lineTitle": "Linea del grafico",
+        "valueTitle": "Valore dell'elenco"
+      },
+      "summary": {
+        "noSensor": "Nessun sensore",
+        "missing": "Sensore non presente su questo PC",
+        "many": "{count} sensori · {agg}",
+        "usedTotal": "usato / totale",
+        "scale": "fondo scala {value}"
+      },
+      "span": {
+        "section": "Periodo",
+        "label": "Minuti nel grafico",
+        "unit": "minuti",
+        "hint": "Quanto tempo sta nel grafico, da 1 a {max} minuti: il PC tiene in memoria gli ultimi {max}, e ripartono da zero quando SideDeck si riavvia."
+      },
+      "duplicate": "Duplica",
+      "duplicateTitle": "Duplica (Ctrl+D)",
+      "dashboard": {
+        "section": "Dashboard",
+        "customise": "Personalizza dashboard",
+        "named": "«{name}»",
+        "unnamed": "Senza nome",
+        "grid": "griglia {cols} × {rows}",
+        "pages": "{count} pagine"
+      },
+      "gallery": {
+        "section": "Aggiungi un widget",
+        "hint": "Trascina un widget sulla griglia per piazzarlo subito, oppure fai clic: finisce nell'appoggio, dove lo personalizzi prima di piazzarlo."
+      }
+    },
+    "value": {
+      "preview": "Anteprima",
+      "noLabel": "Senza etichetta",
+      "highestBar": "La barra più alta, adesso",
+      "colourNow": "Il colore di adesso",
+      "label": {
+        "section": "Etichetta",
+        "sectionIcon": "Etichetta e icona",
+        "field": "Etichetta",
+        "lineHint": "Si legge a sinistra della sua striscia, quando il grafico ha più linee."
+      },
+      "sensors": {
+        "section": "Sensori",
+        "bars": {
+          "one": "Barre · 1 sensore",
+          "other": "Barre · {count} sensori"
+        },
+        "widgetLabel": "valore del widget",
+        "add": "Aggiungi un sensore",
+        "choose": "Scegli un sensore",
+        "warnNone": "▲ Senza un sensore qui sulla card non si vede nessun valore.",
+        "hintMany": "Con più sensori si vede un numero solo: la loro somma, la media o il massimo.",
+        "hintManyEach": "Con più sensori si vede un numero solo: la loro somma, la media o il massimo. Oppure tutti, uno per uno, in fila."
+      },
+      "total": {
+        "section": "Usato / totale",
+        "show": "Mostra come «usato / totale»",
+        "no": "No, solo il valore",
+        "of": "Sì: il totale lo dà un altro sensore",
+        "free": "Sì: totale = valore + parte libera",
+        "warnEach": "▲ Con i valori uno per uno il totale non si vede: scegli un'altra operazione, oppure togli il totale.",
+        "ofLabel": "totale",
+        "freeLabel": "parte libera",
+        "ofEmpty": "Scegli il sensore del totale",
+        "freeEmpty": "Scegli il sensore della parte libera"
+      },
+      "scale": {
+        "section": "Fondo scala",
+        "auto": "Automatico",
+        "autoWith": "Automatico ({max})",
+        "hintLine": "Il valore che porta la linea in cima alla sua striscia. Vuoto: lo decide il tipo di sensore.",
+        "hintGauge": "Il valore che riempie tutto l'arco. Vuoto: lo decide il tipo di sensore.",
+        "hintBar": "Il valore che riempie tutta la barra. Vuoto: lo decide il tipo di sensore.",
+        "hintBars": "Il valore che riempie una barra intera. Vuoto: lo decide il tipo di sensore.",
+        "warnNone": "▲ Questo tipo di sensore non ha un fondo scala suo: senza, la linea si adatta ai valori che ha (il riferimento accanto al grafico dice quanto).",
+        "bar": "Barra di riempimento sotto il numero"
+      },
+      "lineColour": {
+        "section": "Colore della linea",
+        "clear": "Il colore del suo posto tra le linee"
+      },
+      "colour": {
+        "section": "Colore in base al valore",
+        "hintEach": "Con i valori uno per uno il colore lo decide il più alto.",
+        "warnHidden": "▲ In questo widget il colore si vede sulla barra o sul numero: attiva la barra qui sopra, oppure «Colora anche il numero»."
+      }
+    },
+    "action": {
+      "title": "Azione del pulsante",
+      "what": {
+        "section": "Cosa fa",
+        "label": "Cosa fa il pulsante",
+        "choose": "Scegli un'azione"
+      },
+      "page": {
+        "section": "Pagina",
+        "label": "Pagina da aprire",
+        "deleted": "Pagina eliminata",
+        "warnDeleted": "La pagina a cui portava è stata eliminata: scegline un’altra.",
+        "hint": "Il dispositivo passa a quella pagina, come scorrendo col dito. Funziona anche a PC spento."
+      },
+      "show": {
+        "section": "Dove",
+        "device": "Dispositivo",
+        "thisDevice": "Questo dispositivo",
+        "removed": "Dispositivo rimosso",
+        "page": "Pagina da mostrare",
+        "hintSelf": "Questo pulsante cambia pagina al dispositivo su cui sta: per quello c'è «Vai a una pagina», che funziona anche a PC spento. Oppure scegli un altro dispositivo.",
+        "hintUnpaired": "Il dispositivo a cui cambiava pagina non è più abbinato: scegline un altro.",
+        "hintLost": "La pagina che faceva aprire è stata eliminata: scegline un’altra.",
+        "hint": "Toccando il pulsante, «{name}» passa a quella pagina. Lo fa il PC: deve essere acceso, e l'altro dispositivo deve avere la dashboard aperta. Altrimenti il pulsante dice che non è riuscito."
+      },
+      "media": {
+        "section": "Comando",
+        "hintMic": "Spegne e riaccende il microfono predefinito di Windows, per tutti i programmi che lo usano. Un programma a cui è stato assegnato un altro microfono continua a sentire.",
+        "hintKeys": "Sono i tasti multimediali della tastiera: li riceve il programma che sta riproducendo (Spotify, un video nel browser…), e il volume è quello di Windows.",
+        "hintFollows": "Sulla dashboard il tasto mostra com'è davvero il PC: mentre è muto prende l'icona sbarrata su vetro rosso, al posto della sua icona o della sua immagine, e cambia anche quando il muto si mette dal PC. Qui nell'editor resta come lo hai configurato."
+      },
+      "keys": {
+        "section": "Scorciatoia",
+        "key": "Tasto",
+        "hint": "Il pulsante preme <b>{shortcut}</b>: la riceve la finestra in primo piano, come dalla tastiera. I tasti da F13 a F24 sulle tastiere non ci sono: sono i più adatti da assegnare a una funzione in un altro programma (muto di Discord, scene di OBS…).",
+        "limits": "Non arriva alle finestre aperte come amministratore, e Ctrl + Alt + Canc non si può simulare."
+      },
+      "open": {
+        "section": "Cosa aprire",
+        "target": "Programma, file, cartella o indirizzo web",
+        "placeholder": "https://… oppure C:\\…\\programma.exe",
+        "args": "Argomenti (facoltativi)",
+        "hintRun": "Come «Esegui» di Windows: un indirizzo web si apre nel browser, un file nel suo programma. Per un percorso, in Esplora file fai clic destro sul file e scegli «Copia come percorso», poi incollalo qui.",
+        "hintUser": "Si apre con il tuo utente di Windows, senza permessi di amministratore. Sul tasto vanno da soli il nome e l'icona del programma o del sito (quella che il sito stesso mostra nel browser): si cambiano nel pannello, il nome sotto «Titolo, sottotitolo e icona» e l'icona sotto «Immagine»."
+      }
+    },
+    "thresholds": {
+      "remove": "Togli soglia",
+      "upTo": "fino a",
+      "limit": "Limite della soglia",
+      "above": "oltre",
+      "pickColour": "Scegli il colore",
+      "blink": "Lampeggio in questa fascia",
+      "blinkOn": "Il widget lampeggia finché il valore resta in questa fascia: clic per togliere",
+      "blinkOff": "Fai lampeggiare il widget quando il valore è in questa fascia",
+      "add": "Aggiungi soglia",
+      "addFirst": "Aggiungi soglie di colore",
+      "colourValue": "Colora anche il numero",
+      "now": "Adesso vale <b>{value}</b>: i limiti si scrivono in questa unità.",
+      "bellHint": "La campanella fa lampeggiare il widget finché il valore resta in quella fascia.",
+      "hintNumber": "Il numero cambia colore in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.",
+      "hintLine": "La linea cambia colore in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.",
+      "hintColour": "Il colore cambia in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre."
+    },
+    "sensors": {
+      "choose": "Scegli un sensore",
+      "defaultLabel": "sensore",
+      "chosen": "Sensori scelti: {label}",
+      "missing": "Non presente su questo PC",
+      "change": "Cambia sensore",
+      "remove": "Togli {name}",
+      "add": "Aggiungi sensore",
+      "searchPlaceholder": "Cerca: temperatura, gpu, ventola…",
+      "searchLabel": "Cerca un sensore",
+      "sameKind": "Solo sensori dello stesso tipo: {type}",
+      "none": "Nessun sensore corrisponde.",
+      "operation": "Operazione",
+      "agg": {
+        "sum": "Somma",
+        "avg": "Media",
+        "max": "Massimo",
+        "each": "Elenca (a | b)"
+      }
+    },
+    "main": {
+      "badge": "Editor",
+      "thisPc": "Questo PC",
+      "device": "Dispositivo",
+      "deviceHint": "Ogni dispositivo ha la sua dashboard: scegli quale modificare",
+      "optionOnline": "{name} · collegato",
+      "optionScreen": "{name} · {w} × {h}",
+      "optionScreenOnline": "{name} · {w} × {h} · collegato",
+      "connecting": "Collegamento al servizio…",
+      "sending": "Invio…",
+      "liveOn": "In diretta su «{name}»",
+      "notOpenHere": "Dashboard non aperta su questo PC",
+      "notConnected": "«{name}» non è collegato",
+      "settings": "Impostazioni",
+      "settingsHint": "Impostazioni: dispositivi e rete locale, schermata a PC spento, backup, stato del servizio",
+      "saveRejected": "Dashboard rifiutata dal servizio.",
+      "saveRetry": "Servizio non raggiungibile, nuovo tentativo…",
+      "changedOutside": "La dashboard è stata cambiata fuori da questo editor: ora vedi quella aggiornata.",
+      "noRoom": "In questa pagina non c'è spazio libero: sposta o rimpicciolisci un widget, oppure usa un'altra pagina.",
+      "copyParked": "In questa pagina non c'è spazio libero: la copia è nell'appoggio.",
+      "maxPages": "Una dashboard ha al massimo {max} pagine.",
+      "pageRemoved": "«{name}» eliminata.",
+      "pageRemovedParked": {
+        "one": "«{name}» eliminata: il suo widget è nell'appoggio.",
+        "other": "«{name}» eliminata: i suoi {count} widget sono nell'appoggio."
+      },
+      "noAnswer": "Il servizio non ha risposto.",
+      "resetDone": "Dashboard predefinita ripristinata."
+    },
+    "shelf": {
+      "title": "Appoggio",
+      "widthLabel": "Larghezza dell'appoggio",
+      "dropHere": "Trascinalo qui per metterlo da parte",
+      "dropNow": "Rilascia per metterlo da parte",
+      "emptyHint": "Trascina qui i widget per metterli da parte mentre sistemi la griglia. Qui li puoi anche ridimensionare con calma. Sulla dashboard non si vedono.",
+      "emptyHintPages": "Trascina qui i widget per metterli da parte mentre sistemi la griglia. Qui li puoi anche ridimensionare con calma. Sulla dashboard non si vedono, e da qui passano da una pagina all'altra.",
+      "hint": "Sono grandi come sulla griglia. Un clic sceglie un widget: tira le maniglie per ridimensionarlo, trascinalo sulla griglia per piazzarlo.",
+      "hintPages": "Sono grandi come sulla griglia. Un clic sceglie un widget: tira le maniglie per ridimensionarlo, trascinalo sulla griglia per piazzarlo nella pagina aperta."
+    },
+    "tabs": {
+      "label": "Pagine della dashboard",
+      "editLabel": "Modifica {name}",
+      "editHint": "Modifica la pagina: nome, eliminazione",
+      "add": "Aggiungi una pagina",
+      "addHint": "Aggiungi una pagina: sul dispositivo le pagine si scorrono di lato",
+      "maxPages": "Una dashboard ha al massimo {max} pagine"
+    },
+    "fill": {
+      "open": "Aggiungi un gruppo di sensori",
+      "hint": "Tutti i sensori di un componente in un colpo solo (per esempio i thread del processore), invece di cercarli uno per uno. Finiscono nell'elenco qui sopra come gli altri: poi li togli o li riordini uno per uno.",
+      "component": "Componente",
+      "choose": "Scegli…",
+      "valueType": "Tipo di valore",
+      "none": "Nessun sensore",
+      "allThere": "Sono già tutti nell’elenco",
+      "add": {
+        "one": "Aggiungi 1 sensore",
+        "other": "Aggiungi {count} sensori"
+      }
+    },
+    "icons": {
+      "label": "Icona",
+      "current": "Icona: {name}"
+    },
+    "look": {
+      "colour": "Colore del tasto",
+      "noColour": "Vetro scuro, senza colore",
+      "image": "Immagine",
+      "imageShown": "Sul tasto si vede questa, al posto dell'icona.",
+      "imageRemove": "Togli",
+      "needsHelper": "Serve il programma di SideDeck che gira nella tua sessione di Windows",
+      "useSiteIcon": "Usa l'icona del sito",
+      "useAppIcon": "Usa l'icona del programma",
+      "pick": "Scegli un'immagine…",
+      "pickOther": "Scegli un'altra immagine…",
+      "hintSite": "L’icona è quella che il sito mostra nel browser. Un'immagine tua viene rimpicciolita a misura di tasto; meglio se quadrata e con lo sfondo trasparente.",
+      "hintApp": "L’icona è quella che Windows mostra per quel programma. Un'immagine tua viene rimpicciolita a misura di tasto; meglio se quadrata e con lo sfondo trasparente.",
+      "hintNone": "Per un pulsante che apre un programma o un sito si può usare la sua icona. Un'immagine tua viene rimpicciolita a misura di tasto; meglio se quadrata e con lo sfondo trasparente."
+    },
+    "ui": {
+      "remove": "Togli",
+      "colourByValue": "Cambia colore in base al valore",
+      "colourByValueBlink": "Cambia colore in base al valore, con lampeggio",
+      "moveLabel": "Sposta {name}: trascina, oppure usa freccia su e freccia giù",
+      "moveHint": "Trascina per spostare",
+      "resizeHint": "{label}: trascina; doppio clic per tornare alla larghezza di partenza",
+      "noColour": "Nessun colore",
+      "customColour": "Altro…",
+      "customColourHint": "Un altro colore"
+    },
+    "pair": {
+      "title": "Abbina un dispositivo",
+      "noAnswer": "Il servizio non risponde.",
+      "preparing": "Preparo il codice…",
+      "lanClosed": "La rete locale è chiusa: chiudi questa finestra e accendi <b>Accesso dalla rete locale</b> nelle Impostazioni, altrimenti tablet e telefoni non raggiungono questo PC.",
+      "noNetwork": "Questo PC non risulta collegato a una rete locale.",
+      "joined": "«{name}» è abbinato",
+      "joinedHint": "Da adesso entra da solo, senza codice.",
+      "another": "Abbina un altro dispositivo",
+      "qrLabel": "Codice QR per abbinare un dispositivo",
+      "step1": "Inquadra il QR con la fotocamera del telefono o del tablet: si abbina da solo.",
+      "step2Before": "Oppure sul dispositivo apri",
+      "step2After": "e scrivi questo codice:",
+      "addressLabel": "Indirizzo di questo PC",
+      "codeLabel": "Codice di abbinamento {code}",
+      "life": "Vale una volta sola · scade tra <b>{clock}</b>",
+      "expired": "Codice scaduto",
+      "expiredHint": "Un codice dura cinque minuti e vale per un solo dispositivo.",
+      "newCode": "Nuovo codice",
+      "devices": "Dispositivi abbinati"
+    },
+    "devices": {
+      "changeFailed": "Modifica non riuscita: il servizio non ha risposto.",
+      "removed": "«{name}» rimosso insieme alla sua dashboard: per rientrare dovrà abbinarsi di nuovo.",
+      "online": "Collegato adesso",
+      "offline": "Non collegato",
+      "nameLabel": "Nome del dispositivo",
+      "rename": "Cambia nome",
+      "pairedTodaySeenToday": "Abbinato oggi · visto oggi",
+      "pairedTodaySeenOn": "Abbinato oggi · visto {seen}",
+      "pairedOnSeenToday": "Abbinato {paired} · visto oggi",
+      "pairedOnSeenOn": "Abbinato {paired} · visto {seen}",
+      "motionTitle": "Animazioni dei widget su questo dispositivo",
+      "motion": "Animazioni",
+      "motionAuto": "Automatiche",
+      "motionOn": "Sempre",
+      "motionOff": "Mai",
+      "removeTitle": "Rimuove il dispositivo e la sua dashboard",
+      "empty": "Ancora nessuno. Da questo PC la dashboard si vede sempre; dagli altri dispositivi solo dopo l'abbinamento."
+    },
+    "dashboard": {
+      "title": "Dashboard di «{name}»",
+      "name": "Nome",
+      "namePlaceholder": "Senza nome",
+      "orientation": "Verso dello schermo",
+      "orientationAuto": "Segue il dispositivo",
+      "orientationLandscape": "Orizzontale",
+      "orientationPortrait": "Verticale",
+      "orientationHintPortrait": "Resta in verticale anche ruotando il dispositivo, dove il dispositivo lo permette; l'anteprima qui è in quel verso.",
+      "orientationHintLandscape": "Resta in orizzontale anche ruotando il dispositivo, dove il dispositivo lo permette; l'anteprima qui è in quel verso.",
+      "buttons": "Pulsanti",
+      "haptics": "Vibrazione al tocco",
+      "hapticsLabel": "Vibrazione al tocco dei pulsanti",
+      "hapticsHint": "Quando tocchi un pulsante il dispositivo fa una piccola vibrazione; ne fa due se il PC non riesce a eseguirlo. La fanno i telefoni e i tablet Android che hanno la vibrazione accesa: sugli altri dispositivi non cambia niente.",
+      "grid": "Griglia",
+      "misfitTall": "Su questo schermo ({w} × {h}) i blocchi di questa griglia vengono molto stretti e alti: è fatta per uno schermo nell'altro verso.",
+      "misfitWide": "Su questo schermo ({w} × {h}) i blocchi di questa griglia vengono molto larghi e bassi: è fatta per uno schermo nell'altro verso.",
+      "fit": "Adatta la griglia allo schermo: {cols} × {rows}",
+      "cols": "Colonne",
+      "rows": "Righe",
+      "finer": "Griglia più fitta",
+      "finerTitle": "Il doppio dei blocchi: ogni widget resta identico, ma si sposta e si ridimensiona a mezzi passi",
+      "coarser": "Griglia meno fitta",
+      "coarserTitle": "La metà dei blocchi: si può solo se nessun widget è su un mezzo passo",
+      "gridHint": "La griglia e gli spazi sono gli stessi per tutte le pagine. Con più blocchi i widget si spostano e si ridimensionano a passi più piccoli. «Più fitta» e «meno fitta» lasciano tutto com'è sullo schermo; cambiando i numeri a mano i widget restano negli stessi blocchi e quindi cambiano misura.",
+      "spacing": "Spazi",
+      "gap": "Spazio tra i widget (px)",
+      "padding": "Margine dal bordo (px)",
+      "defaultSection": "Dashboard predefinita",
+      "resetHint": "La dashboard attuale viene sostituita da quella predefinita e non si recupera: per tenerla, salva prima un backup (Impostazioni, scheda «Backup»).",
+      "resetYes": "Sì, ripristina",
+      "resetNo": "No",
+      "reset": "Ripristina la dashboard predefinita",
+      "gridRange": "Per la griglia vanno bene da 1 a {max} blocchi.",
+      "moved": {
+        "one": "{count} widget non ci sta più: lo trovi nell'appoggio.",
+        "other": "{count} widget non ci stanno più: li trovi nell'appoggio."
+      },
+      "fitted": "Griglia a {cols} × {rows} blocchi.",
+      "fittedMoved": {
+        "one": "Griglia a {cols} × {rows} blocchi. {count} widget non ci sta più: lo trovi nell'appoggio.",
+        "other": "Griglia a {cols} × {rows} blocchi. {count} widget non ci stanno più: li trovi nell'appoggio."
+      },
+      "rescaled": "Griglia a {cols} × {rows} blocchi: i widget sono rimasti dov'erano.",
+      "spacingRange": "Vanno bene da 0 a 64 pixel."
+    }
+  },
+  "service": {
+    "pair": {
+      "expired": "Codice scaduto: generane uno nuovo dal PC.",
+      "tooManyTries": "Troppi tentativi sbagliati: genera un nuovo codice dal PC.",
+      "invalid": "Codice non valido.",
+      "tooManyDevices": "Troppi dispositivi abbinati: rimuovine qualcuno dal PC."
+    },
+    "layout": {
+      "notObject": "La dashboard non è un oggetto.",
+      "tooBig": "La dashboard è troppo grande.",
+      "noGrid": "Manca la griglia.",
+      "cols": "Colonne della griglia non valide (1-48).",
+      "rows": "Righe della griglia non valide (1-48).",
+      "gap": "Spaziatura della griglia non valida (0-64).",
+      "padding": "Margine della griglia non valido (0-64).",
+      "orientation": "Il verso dello schermo non è valido.",
+      "haptics": "La vibrazione al tocco non è valida.",
+      "noPages": "Manca l'elenco delle pagine.",
+      "pageCount": "Le pagine devono essere da 1 a {max}.",
+      "page": "Pagina non valida.",
+      "pageNoId": "Una pagina non ha identificativo.",
+      "pageIdRepeated": "Identificativo di pagina ripetuto: {id}.",
+      "pageName": "Il nome della pagina {id} non è un testo.",
+      "pageNoWidgets": "La pagina {id} non ha l'elenco dei widget.",
+      "widget": "Widget non valido.",
+      "widgetNoId": "Un widget non ha identificativo.",
+      "widgetIdRepeated": "Identificativo widget ripetuto: {id}.",
+      "tooManyWidgets": "Troppi widget.",
+      "widgetNoType": "Il widget {id} non ha tipo.",
+      "widgetOutside": "Il widget {id} esce dalla griglia.",
+      "buttonAction": "L'azione del pulsante {id} non è valida.",
+      "buttonColor": "Il colore del pulsante {id} non è valido.",
+      "buttonImage": "L'immagine del pulsante {id} non è valida.",
+      "widgetDevice": "Il dispositivo del widget {id} non è valido.",
+      "widgetOverlap": "Il widget {id} si sovrappone a un altro."
+    },
+    "device": {
+      "notFound": "Dispositivo non trovato."
+    },
+    "image": {
+      "invalid": "Non è un'immagine che si può usare su un tasto (PNG, al massimo 512 KB).",
+      "noTarget": "Non è indicato cosa aprire.",
+      "unusable": "Questa icona non si può usare."
+    },
+    "backup": {
+      "notBackup": "Questo file non è un backup di SideDeck.",
+      "newer": "Backup fatto con una versione più recente di SideDeck: aggiorna il programma e riprova.",
+      "older": "Backup fatto con una versione precedente di SideDeck, che aveva una dashboard sola: non si può più ripristinare.",
+      "dashboards": "Il backup è rovinato: le dashboard non si leggono.",
+      "invalidDashboard": "Una dashboard nel backup non è valida: {why}",
+      "images": "Il backup è rovinato: le immagini non si leggono.",
+      "settings": "Il backup è rovinato: impostazioni o dispositivi non si leggono.",
+      "empty": "Questo backup è vuoto: non c'è niente da ripristinare."
+    },
+    "lan": {
+      "notAdmin": "Per cambiare il firewall il servizio deve girare come amministratore.",
+      "refused": "Il firewall di Windows ha rifiutato la modifica: {why}",
+      "rule": "Dashboard sensori SideDeck: accesso dalla rete locale privata."
+    },
+    "show": {
+      "unpaired": "Il dispositivo a cui cambiare pagina non è più abbinato.",
+      "noPage": "La pagina da mostrare non c'è più.",
+      "closed": "L'altro dispositivo non ha la dashboard aperta in questo momento."
+    },
+    "pager": {
+      "noDevice": "Il widget non ha ancora un dispositivo da comandare."
+    },
+    "helper": {
+      "notRunning": "Il programma di supporto di SideDeck non è in esecuzione.",
+      "noIcon": "Per questo programma Windows non ha un'icona.",
+      "timeout": "Il programma di supporto non ha risposto in tempo."
+    }
+  },
+  "helper": {
+    "tray": {
+      "unreachable": "SideDeck - servizio non raggiungibile",
+      "editor": "Apri l'editor",
+      "dashboard": "Apri la dashboard",
+      "connected": "Collegato al servizio",
+      "disconnected": "Servizio non raggiungibile",
+      "quit": "Esci"
+    },
+    "audio": {
+      "noOutput": "Windows non ha un'uscita audio predefinita.",
+      "volume": "Windows non ha cambiato il volume: {why}",
+      "noMic": "Windows non ha un microfono predefinito.",
+      "micMute": "Windows non ha cambiato il muto del microfono: {why}"
+    },
+    "invalidCommand": "Comando non valido.",
+    "spotifyRefused": "Spotify non ha accettato il comando.",
+    "icon": {
+      "site": "Da questo sito non sono riuscito a prendere un'icona.",
+      "app": "Per questo programma Windows non ha un'icona da mostrare."
+    },
+    "invalidLevel": "Livello non valido.",
+    "invalidAction": "Azione non valida.",
+    "invalidRequest": "Richiesta non valida.",
+    "notOnPc": "Questa azione non si esegue sul PC.",
+    "keysRefused": "Windows non ha accettato i tasti (schermo bloccato?).",
+    "noTarget": "Non è indicato cosa aprire.",
+    "openFailed": "Non si è aperto «{target}»: {why}"
+  },
+  "refusal": {
+    "offline": "PC non collegato",
+    "helper": "PC non pronto"
+  },
+  "widget": {
+    "pager": {
+      "prev": "Pagina prima",
+      "next": "Pagina dopo"
+    },
+    "unavailable": "non disponibile",
+    "bars": {
+      "peak": "picco"
+    },
+    "net": {
+      "title": "Rete",
+      "download": "Download",
+      "upload": "Upload"
+    },
+    "volume": {
+      "label": "Volume del PC",
+      "unavailable": "Non disponibile",
+      "levelMuted": "{level}%, muto",
+      "down": "Volume giù",
+      "up": "Volume su",
+      "mute": "Muto",
+      "unmute": "Riattiva l’audio",
+      "micMute": "Microfono muto",
+      "micUnmute": "Riattiva il microfono"
+    },
+    "spotify": {
+      "untitled": "Senza titolo",
+      "position": "Punto del brano",
+      "positionOf": "{at} di {total}",
+      "shuffle": "Riproduzione casuale",
+      "previous": "Brano precedente",
+      "next": "Brano successivo",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "repeat": "Ripeti",
+      "nothing": "Niente in riproduzione"
+    }
+  },
+  "type": {
+    "pager": {
+      "label": "Cambio pagina",
+      "hint": "Due tasti per sfogliare la dashboard di un altro dispositivo, avanti e indietro, con sopra il suo nome"
+    },
+    "gauge": {
+      "label": "Indicatore circolare",
+      "hint": "Un valore su un arco, con dettagli sotto",
+      "value": "Valore al centro"
+    },
+    "value": {
+      "label": "Valore",
+      "hint": "Un numero grande, con barra e dettagli facoltativi",
+      "value": "Valore"
+    },
+    "list": {
+      "label": "Elenco",
+      "hint": "Più valori, uno per riga o affiancati in griglia"
+    },
+    "clock": {
+      "label": "Orologio",
+      "hint": "Ora e data"
+    },
+    "button": {
+      "label": "Pulsante",
+      "hint": "Un tasto da toccare: cambia pagina, comanda musica e volume, preme una scorciatoia, apre un programma o un sito"
+    },
+    "fps": {
+      "label": "FPS",
+      "hint": "I fotogrammi al secondo del gioco in esecuzione, con minimi, medi e massimi",
+      "value": "Valore"
+    },
+    "spotify": {
+      "label": "Spotify",
+      "hint": "Il brano che Spotify sta suonando sul PC: copertina, a che punto è, pausa, avanti e indietro",
+      "note": "Non ha niente da configurare: mostra quello che Spotify sta suonando su questo PC. Dal dispositivo che ha questo widget si può mettere in pausa, cambiare brano, spostarsi nel brano e aprire Spotify se è chiuso."
+    },
+    "volume": {
+      "label": "Volume",
+      "hint": "Il volume del PC: la barra con il livello, volume su e giù, muto e microfono",
+      "note": "Non ha niente da configurare: mostra il volume di questo PC e se audio e microfono sono muti. Dal dispositivo che ha questo widget si trascina la barra per cambiare il volume, e si toccano i tasti per alzarlo, abbassarlo, mettere il muto e spegnere il microfono."
+    },
+    "chart": {
+      "label": "Grafico nel tempo",
+      "hint": "Gli ultimi minuti di un sensore, o di più sensori uno sotto l'altro"
+    },
+    "bars": {
+      "label": "Barre",
+      "hint": "Un gruppo di sensori affiancati",
+      "value": "Barre"
+    },
+    "net": {
+      "label": "Rete",
+      "hint": "Download e upload, con il grafico degli ultimi minuti"
+    },
+    "unknown": {
+      "label": "Widget"
+    }
+  },
+  "recipe": {
+    "disk": "Disco",
+    "frequency": "Frequenza",
+    "power": "Potenza",
+    "hotSpot": "Punto più caldo",
+    "motherboard": "Scheda madre",
+    "voltage": "Tensione",
+    "usage": "Uso",
+    "fan": "Ventola",
+    "virtualMemory": "Virtuale",
+    "dashboardName": "Predefinito",
+    "threadLoad": "Carico per thread",
+    "memory": "Memoria",
+    "cpuGpuPower": "Potenza CPU + GPU",
+    "processor": "Processore",
+    "processor5min": "Processore, ultimi 5 minuti",
+    "ramUsed": "RAM occupata",
+    "network": "Rete",
+    "graphicsCard": "Scheda video",
+    "cpuTemp": "Temperatura CPU",
+    "gpuTemp": "Temperatura GPU",
+    "temperatures": "Temperature",
+    "vramUsed": "VRAM occupata",
+    "maximum": "Massimi",
+    "average": "Medi",
+    "minimum": "Minimi",
+    "playPause": "Play / Pausa"
+  },
+  "sensor": {
+    "net": {
+      "down": "Download",
+      "up": "Upload",
+      "hw": "Rete principale"
+    },
+    "fps": {
+      "hw": "Gioco in esecuzione",
+      "now": "FPS adesso",
+      "min": "FPS minimi (ultimi minuti)",
+      "avg": "FPS medi (ultimi minuti)",
+      "max": "FPS massimi (ultimi minuti)",
+      "frametime": "Tempo per fotogramma",
+      "frametime-max": "Fotogramma più lento"
+    }
+  },
+  "app": {
+    "connecting": "Collegamento al PC…",
+    "starting": "Avvio dei sensori sul PC…",
+    "offline": "PC non raggiungibile, nuovo tentativo in corso…",
+    "sensorError": "Errore dei sensori: {error}",
+    "sensorErrorUnknown": "Errore dei sensori: sconosciuto",
+    "limitedSensors": "▲ Sensori limitati: servono driver PawnIO e permessi di amministratore",
+    "fullscreen": "Schermo intero",
+    "fullscreenExit": "Esci da schermo intero",
+    "start": "Avvia",
+    "startHint": "Apre la dashboard a schermo intero.",
+    "noFullscreen": "Su questo dispositivo lo schermo intero non è disponibile dal browser.",
+    "keepAwake": "Per tenere lo schermo sempre acceso usa l'impostazione del dispositivo.",
+    "pages": "Pagine",
+    "unknownWidget": "Widget sconosciuto: {type}",
+    "pair": {
+      "title": "Abbina questo dispositivo",
+      "howTo": "Sul PC apri l'editor di SideDeck, poi <b>Impostazioni</b> e <b>Abbina un dispositivo</b>: comparirà un codice di 6 cifre. Scrivilo qui sotto.",
+      "codeLabel": "Codice di abbinamento",
+      "submit": "Abbina",
+      "checking": "Controllo…",
+      "once": "Va fatto una volta sola: poi questo dispositivo entra da solo."
+    },
+    "idle": {
+      "label": "PC spento o non raggiungibile. Sono le {time}.",
+      "why": "PC spento o non raggiungibile · la dashboard riparte da sola"
+    }
+  },
+  "action": {
+    "kind": {
+      "page": "Vai a una pagina",
+      "show": "Cambia pagina su un altro dispositivo",
+      "media": "Multimedia, volume e microfono",
+      "keys": "Scorciatoia da tastiera",
+      "open": "Apri programma o sito"
+    },
+    "media": {
+      "playPause": "Play / Pausa",
+      "next": "Brano successivo",
+      "prev": "Brano precedente",
+      "stop": "Stop",
+      "volUp": "Volume su",
+      "volDown": "Volume giù",
+      "mute": "Muto",
+      "micMute": "Microfono"
+    },
+    "mod": {
+      "shift": "Maiusc"
+    },
+    "keyGroup": {
+      "function": "Tasti funzione",
+      "letters": "Lettere",
+      "numbers": "Numeri",
+      "other": "Altri tasti"
+    },
+    "key": {
+      "enter": "Invio",
+      "space": "Spazio",
+      "delete": "Canc",
+      "insert": "Ins",
+      "home": "Inizio",
+      "end": "Fine",
+      "pageUp": "Pag su",
+      "pageDown": "Pag giù",
+      "up": "Freccia su",
+      "down": "Freccia giù",
+      "left": "Freccia sinistra",
+      "right": "Freccia destra",
+      "printScreen": "Stamp"
+    },
+    "describe": {
+      "none": "Nessuna azione",
+      "noneSub": "Toccandolo non succede niente",
+      "page": "Vai a «{page}»",
+      "pageSub": "Cambia pagina sul dispositivo",
+      "pageGone": "La pagina scelta non c’è più",
+      "showSelf": "Cambia pagina su questo stesso dispositivo",
+      "showSelfSub": "Qui serve «Vai a una pagina»",
+      "deviceGone": "Il dispositivo scelto non c’è più",
+      "showDevice": "Cambia pagina su «{device}»",
+      "elsewhere": "Su un altro dispositivo",
+      "showPage": "«{device}»: vai a «{page}»",
+      "showPageSub": "Su un altro dispositivo, a PC acceso",
+      "micSub": "Microfono di Windows",
+      "mediaSub": "Multimedia e volume del PC",
+      "keysSub": "Scorciatoia da tastiera sul PC",
+      "openSub": "Si apre sul PC",
+      "openArgsSub": "Si apre sul PC · argomenti: {args}",
+      "openMissingSub": "Non è indicato cosa aprire"
+    },
+    "title": {
+      "page": "Pagina",
+      "media": "Multimedia",
+      "open": "Apri"
+    }
+  },
+  "lib": {
+    "layout": {
+      "page": "Pagina {n}"
+    },
+    "format": {
+      "sensor": {
+        "load": "Carico",
+        "temperature": "Temperatura",
+        "fan": "Ventola",
+        "power": "Potenza",
+        "clock": "Frequenza",
+        "voltage": "Tensione",
+        "current": "Corrente",
+        "data": "Dati",
+        "smallData": "Memoria",
+        "throughput": "Velocità",
+        "fps": "Fotogrammi al secondo",
+        "frameTime": "Millisecondi per fotogramma",
+        "control": "Regolazione",
+        "level": "Livello",
+        "factor": "Fattore",
+        "flow": "Flusso",
+        "energy": "Energia",
+        "noise": "Rumore",
+        "humidity": "Umidità"
+      }
+    },
+    "icons": {
+      "none": "Nessuna",
+      "cpu": "Processore",
+      "gpu": "Scheda video",
+      "temp": "Temperatura",
+      "memory": "Memoria",
+      "network": "Rete",
+      "chart": "Grafico",
+      "bars": "Barre",
+      "bolt": "Potenza",
+      "disk": "Disco",
+      "board": "Scheda madre",
+      "fan": "Ventola",
+      "clock": "Frequenza",
+      "down": "In arrivo",
+      "up": "In uscita",
+      "game": "Gioco",
+      "playPause": "Play / Pausa",
+      "prev": "Precedente",
+      "next": "Successivo",
+      "stop": "Stop",
+      "volume": "Audio",
+      "volumeLow": "Audio basso",
+      "volUp": "Volume su",
+      "volDown": "Volume giù",
+      "mute": "Muto",
+      "music": "Musica",
+      "mic": "Microfono",
+      "micOff": "Microfono muto",
+      "page": "Pagina",
+      "keyboard": "Tastiera",
+      "launch": "Apri",
+      "globe": "Sito web",
+      "folder": "Cartella",
+      "chat": "Chat",
+      "camera": "Cattura",
+      "home": "Casa",
+      "star": "Preferito",
+      "power": "Accensione",
+      "desktop": "Computer",
+      "graph": "Grafici",
+      "screen": "Schermo, pagina {n}"
+    },
+    "thresholds": {
+      "green": "Verde",
+      "yellow": "Giallo",
+      "orange": "Arancione",
+      "red": "Rosso",
+      "blue": "Blu",
+      "cyan": "Azzurro",
+      "purple": "Viola",
+      "white": "Bianco"
+    },
+    "images": {
+      "refused": "Il servizio non ha accettato l’immagine.",
+      "noAnswer": "Il servizio non risponde.",
+      "notImage": "Questo file non è un’immagine che il browser sa leggere.",
+      "failed": "Non sono riuscito a preparare l’immagine."
+    },
+    "live": {
+      "deviceAndroid": "Dispositivo Android",
+      "device": "Dispositivo",
+      "pairRefused": "Codice non accettato.",
+      "pairNoAnswer": "Il PC non risponde: controlla che sia acceso e sulla stessa rete."
+    }
+  }
+}

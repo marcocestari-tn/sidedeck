@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tr } from '../../lib/i18n';
+
   // Il bordo di un pannello laterale che si trascina per allargarlo o stringerlo. Sta dentro il pannello (che
   // deve avere una posizione sua), sul suo lato sinistro. Doppio clic: torna alla larghezza di partenza.
   let {
@@ -44,7 +46,7 @@
   role="separator"
   aria-orientation="vertical"
   aria-label={label}
-  title="{label}: trascina; doppio clic per tornare alla larghezza di partenza"
+  title={tr('editor.ui.resizeHint', { label })}
   onpointerdown={down}
   onpointermove={move}
   onpointerup={up}

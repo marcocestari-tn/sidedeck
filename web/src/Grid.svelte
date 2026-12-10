@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Grid, WidgetDef } from './lib/layout';
+  import { tr } from './lib/i18n';
   import { widgetComponents as types } from './widgets';
 
   let { grid, widgets }: { grid: Grid; widgets: WidgetDef[] } = $props();
@@ -13,7 +14,7 @@
       {#if Widget}
         <Widget {w} />
       {:else}
-        <div class="card"><div class="body"><div class="title">Widget sconosciuto: {w.type}</div></div></div>
+        <div class="card"><div class="body"><div class="title">{tr('app.unknownWidget', { type: w.type })}</div></div></div>
       {/if}
     </div>
   {/each}

@@ -13,6 +13,10 @@ namespace SideDeck.Service;
 /// In una ricetta "sensor" è una regola (o un identificativo già noto) e diventa "sensors": tutti i sensori trovati
 /// se il widget è a barre o se c'è un'operazione ("agg"), altrimenti il primo. "down", "up", "of" e "free" indicano
 /// un sensore solo: il primo trovato. Una riga la cui regola non trova niente su questo PC non entra nel widget.
+///
+/// I testi di una ricetta (titoli, etichette, il nome della dashboard) sono chiavi dei file di lingua, scritte con
+/// una chiocciola davanti ("@recipe.processor"): qui diventano testo nella lingua in uso. Una volta che una
+/// dashboard è di qualcuno, quei testi sono suoi e non cambiano più con la lingua.
 /// </summary>
 public static class LayoutRecipe
 {
@@ -22,8 +26,33 @@ public static class LayoutRecipe
         var recipe = JsonNode.Parse(File.ReadAllBytes(path))!;
         var widgets = recipe is JsonArray list ? list : recipe["pages"]!.AsArray().SelectMany(page => page!["widgets"]!.AsArray());
         foreach (var w in widgets.OfType<JsonObject>()) Widget(w, catalog);
+        Translate(recipe);
         return recipe.Deserialize<JsonElement>();
     }
+
+    /// <summary>Ogni testo che comincia con la chiocciola è una chiave dei file di lingua.</summary>
+    private static void Translate(JsonNode node)
+    {
+        if (node is JsonArray list)
+        {
+            for (var i = 0; i < list.Count; i++)
+            {
+                if (Key(list[i]) is { } key) list[i] = Texts.T(key);
+                else if (list[i] is { } child) Translate(child);
+            }
+        }
+        else if (node is JsonObject o)
+        {
+            foreach (var name in o.Select(p => p.Key).ToList())
+            {
+                if (Key(o[name]) is { } key) o[name] = Texts.T(key);
+                else if (o[name] is { } child) Translate(child);
+            }
+        }
+    }
+
+    private static string? Key(JsonNode? node) =>
+        node is JsonValue v && v.TryGetValue<string>(out var text) && text.StartsWith('@') ? text[1..] : null;
 
     private static void Widget(JsonObject w, IReadOnlyList<SensorDto> catalog)
     {

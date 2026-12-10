@@ -1,4 +1,5 @@
 import type { SensorInfo } from './live.svelte';
+import { tr } from './i18n';
 
 // Il layout: ogni widget elenca per identificativo, uno per uno, i sensori che usa. Quello che c'è nel file è
 // quello che l'editor mostra: niente regole che scelgono i sensori di nascosto.
@@ -149,7 +150,7 @@ export const DOTS_BAND = 20;
 export const dotsBand = (layout: Layout) => (layout.pages.length > 1 ? DOTS_BAND : 0);
 
 /** Come si chiama una pagina per chi la guarda: il suo nome, oppure il posto che occupa. */
-export const pageName = (page: Page, index: number) => page.name?.trim() || `Pagina ${index + 1}`;
+export const pageName = (page: Page, index: number) => page.name?.trim() || tr('lib.layout.page', { n: index + 1 });
 
 // Posizione di ogni identificativo nel catalogo: calcolata una volta per catalogo, non a ogni lettura.
 const positions = new WeakMap<SensorInfo[], Map<string, number>>();

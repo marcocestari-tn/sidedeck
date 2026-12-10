@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { live, connect } from './lib/live.svelte';
+  import { tr } from './lib/i18n';
   import { MAX_PAGES, dotsBand, pageName, type Layout, type WidgetDef } from './lib/layout';
   import { minFor, sizeFor } from './lib/widgetTypes';
   import { peers, type PeerPage } from './lib/peers.svelte';
@@ -68,11 +69,17 @@
     // Questo PC non ha uno schermo fisso: vale la finestra in cui la dashboard è aperta adesso, se c'è.
     const here = displays.find((d) => d.owner === LOCAL && d.w > 0 && d.h > 0);
     return [
-      { key: LOCAL, name: 'Questo PC', online: displays.some((d) => d.owner === LOCAL), screen: here ? { w: here.w, h: here.h } : null },
+      { key: LOCAL, name: tr('editor.main.thisPc'), online: displays.some((d) => d.owner === LOCAL), screen: here ? { w: here.w, h: here.h } : null },
       ...devices.map((d) => ({ key: d.id, name: d.name, online: d.online, screen: d.screen })),
     ];
   });
   const target = $derived(targets.find((t) => t.key === targetKey) ?? targets[0]);
+  /** Come si legge un dispositivo nell'elenco: il nome, lo schermo se si sa, e se è collegato adesso. */
+  function optionText(t: Target): string {
+    if (!t.screen) return t.online ? tr('editor.main.optionOnline', { name: t.name }) : t.name;
+    const params = { w: t.screen.w, h: t.screen.h, name: t.name };
+    return t.online ? tr('editor.main.optionScreenOnline', params) : tr('editor.main.optionScreen', params);
+  }
   /**
    * L'anteprima ha la misura dello schermo del dispositivo scelto, ricordata anche quando è spento, e il verso per
    * cui la dashboard è disegnata: se è fissato, il dispositivo la mostra così comunque lo si tenga.
@@ -189,10 +196,10 @@
       try {
         const res = await fetch(dashboardUrl(owner), { method: 'PUT', headers: { 'Content-Type': 'application/json', ...SIGNED }, body });
         if (res.ok) saveError = null;
-        else saveError = (await res.json()).error ?? 'Dashboard rifiutata dal servizio.';
+        else saveError = (await res.json()).error ?? tr('editor.main.saveRejected');
       } catch {
         // Servizio irraggiungibile (per esempio durante un cambio di rete): si riprova con la versione più recente.
-        saveError = 'Servizio non raggiungibile, nuovo tentativo…';
+        saveError = tr('editor.main.saveRetry');
         if (!pending.has(owner)) pending.set(owner, body);
         await new Promise((r) => setTimeout(r, 1200));
       }
@@ -294,7 +301,7 @@
       // Si resta sulla pagina e sul widget di prima, se ci sono ancora.
       pageId = doc!.pages.some((p) => p.id === at) ? at : null;
       if (chosen && ![...doc!.pages.flatMap((p) => p.widgets), ...(doc!.parked ?? [])].some((w) => w.id === chosen)) selectedId = null;
-      say('La dashboard è stata cambiata fuori da questo editor: ora vedi quella aggiornata.');
+      say(tr('editor.main.changedOutside'));
     } catch {
       // Servizio irraggiungibile: si riprova tra poco.
       setTimeout(() => (stale = true), 1500);
@@ -356,7 +363,7 @@
         return;
       }
     }
-    say('In questa pagina non c\'è spazio libero: sposta o rimpicciolisci un widget, oppure usa un\'altra pagina.');
+    say(tr('editor.main.noRoom'));
   }
 
   /**
@@ -428,7 +435,7 @@
     } else {
       // Nessuno spazio libero (o l'originale è già da parte): la copia va nell'appoggio.
       doc.parked = [...(doc.parked ?? []), copy];
-      if (onPage) say('In questa pagina non c\'è spazio libero: la copia è nell\'appoggio.');
+      if (onPage) say(tr('editor.main.copyParked'));
     }
     selectedId = copy.id;
   }
@@ -450,7 +457,7 @@
   function newPage() {
     const added = doc && addPage(doc);
     if (added) showPage(added.id);
-    else say(`Una dashboard ha al massimo ${MAX_PAGES} pagine.`);
+    else say(tr('editor.main.maxPages', { max: MAX_PAGES }));
   }
 
   function deletePage() {
@@ -461,7 +468,7 @@
     if (parkedNow < 0) return;
     // Si passa alla pagina che ha preso il suo posto (o all'ultima).
     showPage(doc.pages[Math.min(at, doc.pages.length - 1)].id);
-    say(parkedNow === 0 ? `«${name}» eliminata.` : parkedNow === 1 ? `«${name}» eliminata: il suo widget è nell'appoggio.` : `«${name}» eliminata: i suoi ${parkedNow} widget sono nell'appoggio.`);
+    say(parkedNow === 0 ? tr('editor.main.pageRemoved', { name }) : tr('editor.main.pageRemovedParked', { count: parkedNow, name }));
   }
 
   /** Il servizio ha cambiato la dashboard aperta (è tornata quella predefinita): l'editor la fa sua. */
@@ -478,11 +485,11 @@
       selectedId = null;
       say(done);
     } catch {
-      say('Il servizio non ha risposto.');
+      say(tr('editor.main.noAnswer'));
     }
   }
 
-  const resetDashboard = () => replaceFrom(fetch(dashboardUrl(docKey!), { method: 'DELETE', headers: SIGNED }), 'Dashboard predefinita ripristinata.');
+  const resetDashboard = () => replaceFrom(fetch(dashboardUrl(docKey!), { method: 'DELETE', headers: SIGNED }), tr('editor.main.resetDone'));
 
   /** Un backup ha rimesso le dashboard: quella aperta va ripresa dal servizio (e il dispositivo scelto può non esserci più). */
   async function reload() {
@@ -546,13 +553,13 @@
 
 <div class="editor">
   <header class="bar">
-    <div class="brand">SideDeck<span>Editor</span></div>
+    <div class="brand">SideDeck<span>{tr('editor.main.badge')}</span></div>
 
     <label class="devsel">
-      <span>Dispositivo</span>
-      <select class="ui-input" bind:value={targetKey} title="Ogni dispositivo ha la sua dashboard: scegli quale modificare">
+      <span>{tr('editor.main.device')}</span>
+      <select class="ui-input" bind:value={targetKey} title={tr('editor.main.deviceHint')}>
         {#each targets as t (t.key)}
-          <option value={t.key}>{t.name}{t.screen ? ` · ${t.screen.w} × ${t.screen.h}` : ''}{t.online ? ' · collegato' : ''}</option>
+          <option value={t.key}>{optionText(t)}</option>
         {/each}
       </select>
     </label>
@@ -563,20 +570,20 @@
       {#if saveError}
         ▲ {saveError}
       {:else if live.status !== 'live'}
-        Collegamento al servizio…
+        {tr('editor.main.connecting')}
       {:else if saving}
-        Invio…
+        {tr('editor.main.sending')}
       {:else if target.online}
-        <span class="dot"></span> In diretta su «{target.name}»
+        <span class="dot"></span> {tr('editor.main.liveOn', { name: target.name })}
       {:else if target.key === LOCAL}
-        <span class="dot off"></span> Dashboard non aperta su questo PC
+        <span class="dot off"></span> {tr('editor.main.notOpenHere')}
       {:else}
-        <span class="dot off"></span> «{target.name}» non è collegato
+        <span class="dot off"></span> {tr('editor.main.notConnected', { name: target.name })}
       {/if}
     </div>
 
-    <Button icon="gear" onclick={() => (settingsOpen = true)} label="Impostazioni" title="Impostazioni: dispositivi e rete locale, schermata a PC spento, backup, stato del servizio">
-      <span class="settext">Impostazioni</span>
+    <Button icon="gear" onclick={() => (settingsOpen = true)} label={tr('editor.main.settings')} title={tr('editor.main.settingsHint')}>
+      <span class="settext">{tr('editor.main.settings')}</span>
     </Button>
   </header>
 
@@ -605,7 +612,7 @@
         {samples}
       />
     {:else}
-      <div class="loading">Collegamento al servizio…</div>
+      <div class="loading">{tr('editor.main.connecting')}</div>
     {/if}
   </div>
 

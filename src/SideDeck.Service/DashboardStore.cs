@@ -312,66 +312,66 @@ public sealed class DashboardStore
 
     public static string? Validate(JsonElement root)
     {
-        if (root.ValueKind != JsonValueKind.Object) return "La dashboard non è un oggetto.";
-        if (root.GetRawText().Length > MaxBytes) return "La dashboard è troppo grande.";
+        if (root.ValueKind != JsonValueKind.Object) return Texts.T("service.layout.notObject");
+        if (root.GetRawText().Length > MaxBytes) return Texts.T("service.layout.tooBig");
 
-        if (!root.TryGetProperty("grid", out var grid) || grid.ValueKind != JsonValueKind.Object) return "Manca la griglia.";
-        if (!Int(grid, "cols", 1, 48, out var cols)) return "Colonne della griglia non valide (1-48).";
-        if (!Int(grid, "rows", 1, 48, out var rows)) return "Righe della griglia non valide (1-48).";
-        if (!Int(grid, "gap", 0, 64, out _)) return "Spaziatura della griglia non valida (0-64).";
-        if (!Int(grid, "padding", 0, 64, out _)) return "Margine della griglia non valido (0-64).";
+        if (!root.TryGetProperty("grid", out var grid) || grid.ValueKind != JsonValueKind.Object) return Texts.T("service.layout.noGrid");
+        if (!Int(grid, "cols", 1, 48, out var cols)) return Texts.T("service.layout.cols");
+        if (!Int(grid, "rows", 1, 48, out var rows)) return Texts.T("service.layout.rows");
+        if (!Int(grid, "gap", 0, 64, out _)) return Texts.T("service.layout.gap");
+        if (!Int(grid, "padding", 0, 64, out _)) return Texts.T("service.layout.padding");
 
         // Il verso per cui la dashboard è disegnata: facoltativo (senza, segue il dispositivo).
         if (root.TryGetProperty("orientation", out var orientation)
             && !(orientation.ValueKind == JsonValueKind.String && orientation.GetString() is "landscape" or "portrait"))
-            return "Il verso dello schermo non è valido.";
+            return Texts.T("service.layout.orientation");
 
         // La vibrazione al tocco dei pulsanti: facoltativa, acceso o spento.
         if (root.TryGetProperty("haptics", out var haptics) && haptics.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
-            return "La vibrazione al tocco non è valida.";
+            return Texts.T("service.layout.haptics");
 
         // Le pagine si scorrono di lato sul dispositivo: almeno una, tutte con la stessa griglia.
-        if (!root.TryGetProperty("pages", out var pages) || pages.ValueKind != JsonValueKind.Array) return "Manca l'elenco delle pagine.";
-        if (pages.GetArrayLength() is < 1 or > MaxPages) return $"Le pagine devono essere da 1 a {MaxPages}.";
+        if (!root.TryGetProperty("pages", out var pages) || pages.ValueKind != JsonValueKind.Array) return Texts.T("service.layout.noPages");
+        if (pages.GetArrayLength() is < 1 or > MaxPages) return Texts.T("service.layout.pageCount", ("max", MaxPages));
 
         var pageIds = new HashSet<string>();
         // Gli identificativi dei widget non si ripetono in tutta la dashboard: un widget può cambiare pagina.
         var ids = new HashSet<string>();
         foreach (var page in pages.EnumerateArray())
         {
-            if (page.ValueKind != JsonValueKind.Object) return "Pagina non valida.";
-            if (!Text(page, "id", out var pageId)) return "Una pagina non ha identificativo.";
-            if (!pageIds.Add(pageId)) return $"Identificativo di pagina ripetuto: {pageId}.";
-            if (page.TryGetProperty("name", out var name) && name.ValueKind != JsonValueKind.String) return $"Il nome della pagina {pageId} non è un testo.";
-            if (!page.TryGetProperty("widgets", out var widgets) || widgets.ValueKind != JsonValueKind.Array) return $"La pagina {pageId} non ha l'elenco dei widget.";
+            if (page.ValueKind != JsonValueKind.Object) return Texts.T("service.layout.page");
+            if (!Text(page, "id", out var pageId)) return Texts.T("service.layout.pageNoId");
+            if (!pageIds.Add(pageId)) return Texts.T("service.layout.pageIdRepeated", ("id", pageId));
+            if (page.TryGetProperty("name", out var name) && name.ValueKind != JsonValueKind.String) return Texts.T("service.layout.pageName", ("id", pageId));
+            if (!page.TryGetProperty("widgets", out var widgets) || widgets.ValueKind != JsonValueKind.Array) return Texts.T("service.layout.pageNoWidgets", ("id", pageId));
 
             var occupied = new bool[cols, rows];
             foreach (var w in widgets.EnumerateArray())
             {
-                if (w.ValueKind != JsonValueKind.Object) return "Widget non valido.";
-                if (!Text(w, "id", out var id)) return "Un widget non ha identificativo.";
-                if (!ids.Add(id)) return $"Identificativo widget ripetuto: {id}.";
-                if (ids.Count > MaxWidgets) return "Troppi widget.";
-                if (!w.TryGetProperty("type", out var tp) || tp.ValueKind != JsonValueKind.String) return $"Il widget {id} non ha tipo.";
+                if (w.ValueKind != JsonValueKind.Object) return Texts.T("service.layout.widget");
+                if (!Text(w, "id", out var id)) return Texts.T("service.layout.widgetNoId");
+                if (!ids.Add(id)) return Texts.T("service.layout.widgetIdRepeated", ("id", id));
+                if (ids.Count > MaxWidgets) return Texts.T("service.layout.tooManyWidgets");
+                if (!w.TryGetProperty("type", out var tp) || tp.ValueKind != JsonValueKind.String) return Texts.T("service.layout.widgetNoType", ("id", id));
                 if (!Int(w, "x", 0, cols - 1, out var x) || !Int(w, "y", 0, rows - 1, out var y)
                     || !Int(w, "w", 1, cols, out var ww) || !Int(w, "h", 1, rows, out var hh)
                     || x + ww > cols || y + hh > rows)
-                    return $"Il widget {id} esce dalla griglia.";
+                    return Texts.T("service.layout.widgetOutside", ("id", id));
                 // Quello che un pulsante fa sul PC si accetta solo se è scritto esattamente come previsto.
                 if (IsButton(w) && w.TryGetProperty("action", out var action) && ButtonAction.Parse(action) is null)
-                    return $"L'azione del pulsante {id} non è valida.";
+                    return Texts.T("service.layout.buttonAction", ("id", id));
                 // Colore e immagine di un pulsante finiscono in stili e indirizzi: solo nella forma prevista.
                 if (IsButton(w) && w.TryGetProperty("color", out var color) && !(color.ValueKind == JsonValueKind.String && HexColor(color.GetString()!)))
-                    return $"Il colore del pulsante {id} non è valido.";
+                    return Texts.T("service.layout.buttonColor", ("id", id));
                 if (IsButton(w) && w.TryGetProperty("image", out var image) && !(image.ValueKind == JsonValueKind.String && ImageStore.ValidId(image.GetString())))
-                    return $"L'immagine del pulsante {id} non è valida.";
+                    return Texts.T("service.layout.buttonImage", ("id", id));
                 if (IsType(w, PagerCommand.Widget) && w.TryGetProperty("device", out var commanded)
                     && !(commanded.ValueKind == JsonValueKind.String && commanded.GetString()!.Length is > 0 and <= 64))
-                    return $"Il dispositivo del widget {id} non è valido.";
+                    return Texts.T("service.layout.widgetDevice", ("id", id));
                 for (var cx = x; cx < x + ww; cx++)
                 for (var cy = y; cy < y + hh; cy++)
                 {
-                    if (occupied[cx, cy]) return $"Il widget {id} si sovrappone a un altro.";
+                    if (occupied[cx, cy]) return Texts.T("service.layout.widgetOverlap", ("id", id));
                     occupied[cx, cy] = true;
                 }
             }

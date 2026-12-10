@@ -1,3 +1,4 @@
+using SideDeck;
 using NAudio.CoreAudioApi;
 
 /// <summary>
@@ -78,14 +79,14 @@ static class PcAudio
             try
             {
                 Find(fresh: false);
-                if (_output is null) return "Windows non ha un'uscita audio predefinita.";
+                if (_output is null) return Texts.T("helper.audio.noOutput");
                 _output.AudioEndpointVolume.MasterVolumeLevelScalar = Math.Clamp(level, 0, 100) / 100f;
                 return null;
             }
             catch (Exception ex)
             {
                 Forget();
-                return $"Windows non ha cambiato il volume: {ex.Message}";
+                return Texts.T("helper.audio.volume", ("why", ex.Message));
             }
         }
     }
@@ -123,7 +124,7 @@ static class PcAudio
             {
                 // Un comando agisce sui microfoni di adesso, non su quelli di qualche secondo fa.
                 Find(fresh: true);
-                if (_mics.Count == 0) return "Windows non ha un microfono predefinito.";
+                if (_mics.Count == 0) return Texts.T("helper.audio.noMic");
                 var mute = !_mics.TrueForAll(mic => mic.AudioEndpointVolume.Mute);
                 foreach (var mic in _mics) mic.AudioEndpointVolume.Mute = mute;
                 return null;
@@ -131,7 +132,7 @@ static class PcAudio
             catch (Exception ex)
             {
                 Forget();
-                return $"Windows non ha cambiato il muto del microfono: {ex.Message}";
+                return Texts.T("helper.audio.micMute", ("why", ex.Message));
             }
         }
     }

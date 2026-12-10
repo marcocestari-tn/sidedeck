@@ -8,6 +8,8 @@
   import Section from './ui/Section.svelte';
   import Setting from './ui/Setting.svelte';
   import Switch from './ui/Switch.svelte';
+  import { language, tr } from '../lib/i18n';
+  import Rich from '../lib/Rich.svelte';
 
   let {
     onclose,
@@ -23,7 +25,7 @@
     say: (text: string) => void;
   } = $props();
 
-  type Prefs = { idleScreen: boolean };
+  type Prefs = { idleScreen: boolean; language: string; languages: { code: string; name: string }[] };
   type Service = {
     lan: boolean;
     canChangeLan: boolean;
@@ -49,10 +51,10 @@
   };
 
   const TABS: { key: Tab; label: string; icon: GlyphName }[] = [
-    { key: 'devices', label: 'Dispositivi', icon: 'wifi' },
-    { key: 'screen', label: 'Schermo', icon: 'screen' },
-    { key: 'backup', label: 'Backup', icon: 'download' },
-    { key: 'service', label: 'Servizio', icon: 'pulse' },
+    { key: 'devices', label: tr('editor.settings.tabs.devices'), icon: 'wifi' },
+    { key: 'screen', label: tr('editor.settings.tabs.screen'), icon: 'screen' },
+    { key: 'backup', label: tr('editor.settings.tabs.backup'), icon: 'download' },
+    { key: 'service', label: tr('editor.settings.tabs.service'), icon: 'pulse' },
   ];
 
   let tab = $state<Tab>('devices');
@@ -75,19 +77,19 @@
     !svc
       ? '—'
       : svc.sensors === 'starting'
-        ? 'In avvio…'
+        ? tr('editor.settings.service.sensorsStarting')
         : svc.sensors === 'error'
-          ? 'Errore di lettura'
+          ? tr('editor.settings.service.sensorsError')
           : svc.fullSensors
-            ? 'Tutti disponibili'
-            : 'Limitati',
+            ? tr('editor.settings.service.sensorsFull')
+            : tr('editor.settings.service.sensorsLimited'),
   );
   const sensorsHint = $derived(
     !svc || svc.sensors !== 'running' || svc.fullSensors
       ? null
       : !svc.elevated
-        ? 'Il servizio non gira come amministratore: mancano temperature e potenza del processore e i sensori della scheda madre.'
-        : 'Il driver PawnIO non è installato: mancano temperature e potenza del processore e i sensori della scheda madre.',
+        ? tr('editor.settings.service.notElevated')
+        : tr('editor.settings.service.noDriver'),
   );
 
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -123,7 +125,7 @@
     }
   }
 
-  async function setPrefs(change: Partial<Prefs>) {
+  async function setPrefs(change: { idleScreen?: boolean; language?: string }) {
     if (busy) return;
     busy = true;
     try {
@@ -135,7 +137,7 @@
       if (!res.ok) throw new Error();
       prefs = await res.json();
     } catch {
-      say('Modifica non riuscita: il servizio non ha risposto.');
+      say(tr('editor.settings.changeFailed'));
     }
     busy = false;
   }
@@ -153,9 +155,9 @@
       });
       const body = await res.json();
       if (res.ok) svc = body;
-      else lanError = body.error ?? 'Modifica non riuscita.';
+      else lanError = body.error ?? tr('editor.settings.lan.failed');
     } catch {
-      lanError = 'Il servizio non ha risposto.';
+      lanError = tr('editor.settings.lan.serviceSilent');
     }
     // Dopo il cambio il servizio riapre l'ascolto e per qualche secondo non risponde: si aspetta che torni.
     const until = Date.now() + 15000;
@@ -163,7 +165,7 @@
     while (Date.now() < until && !(await readService())) await sleep(500);
     misses = 0;
     lanBusy = false;
-    if (!lanError && svc) say(svc.lan ? 'Rete locale aperta: i dispositivi abbinati possono collegarsi.' : 'Rete locale chiusa: la dashboard si vede solo da questo PC.');
+    if (!lanError && svc) say(svc.lan ? tr('editor.settings.lan.opened') : tr('editor.settings.lan.shut'));
     readDevices();
   }
 
@@ -193,12 +195,12 @@
       let saved = false;
       if (saveAs) {
         try {
-          const handle = await saveAs({ suggestedName: name, types: [{ description: 'Backup di SideDeck', accept: { 'application/x-sidedeck': ['.sidedeck'] } }] });
+          const handle = await saveAs({ suggestedName: name, types: [{ description: tr('editor.settings.backup.fileType'), accept: { 'application/x-sidedeck': ['.sidedeck'] } }] });
           const out = await handle.createWritable();
           await out.write(text);
           await out.close();
           saved = true;
-          say(`Backup salvato: ${handle.name}`);
+          say(tr('editor.settings.backup.saved', { name: handle.name }));
         } catch (e) {
           // Finestra chiusa senza scegliere: non si salva niente. Ogni altro intoppo: si ripiega sui download.
           if ((e as { name?: string })?.name === 'AbortError') saved = true;
@@ -211,10 +213,10 @@
         a.download = name;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        say(`Backup salvato nei download: ${name}`);
+        say(tr('editor.settings.backup.savedToDownloads', { name }));
       }
     } catch {
-      backupError = 'Backup non riuscito: il servizio non ha risposto.';
+      backupError = tr('editor.settings.backup.saveFailed');
     }
     backupBusy = false;
   }
@@ -234,44 +236,46 @@
       doc = null;
     }
     if (!doc || typeof doc !== 'object' || doc.app !== 'SideDeck' || doc.kind !== 'backup') {
-      backupError = `«${file.name}» non è un backup di SideDeck.`;
+      backupError = tr('editor.settings.backup.notBackup', { file: file.name });
       return;
     }
     if (typeof doc.format !== 'number' || doc.format < BACKUP_FORMAT) {
-      backupError = `«${file.name}» è un backup di una versione precedente di SideDeck, che aveva una dashboard sola: non si può più ripristinare.`;
+      backupError = tr('editor.settings.backup.tooOld', { file: file.name });
       return;
     }
     if (doc.format > BACKUP_FORMAT) {
-      backupError = `«${file.name}» è un backup di una versione più recente di SideDeck: aggiorna il programma e riprova.`;
+      backupError = tr('editor.settings.backup.tooNew', { file: file.name });
       return;
     }
     const parts: Chosen['parts'] = [];
-    const untouched = 'Non presente nel file: resta com’è adesso';
-    if (!doc.dashboards || typeof doc.dashboards !== 'object') parts.push({ what: 'Dashboard', text: untouched, missing: true });
+    const untouched = tr('editor.settings.backup.untouched');
+    if (!doc.dashboards || typeof doc.dashboards !== 'object') parts.push({ what: tr('editor.settings.backup.dashboards'), text: untouched, missing: true });
     else {
       // Una per proprietario: questo PC oppure un dispositivo, con il nome che ha nel backup (o adesso).
-      const names = new Map<string, string>([...(devices ?? []), ...(Array.isArray(doc.devices) ? doc.devices : [])].map((d: any) => [String(d?.id), String(d?.name ?? 'Dispositivo')]));
+      const names = new Map<string, string>([...(devices ?? []), ...(Array.isArray(doc.devices) ? doc.devices : [])].map((d: any) => [String(d?.id), String(d?.name ?? tr('editor.settings.backup.device'))]));
       const list = Object.entries<any>(doc.dashboards).map(([owner, layout]) => {
         const pages: any[] = Array.isArray(layout?.pages) ? layout.pages : [];
         const n = pages.reduce((sum, p) => sum + (Array.isArray(p?.widgets) ? p.widgets.length : 0), 0);
-        return `${owner === 'local' ? 'Questo PC' : (names.get(owner) ?? 'Dispositivo non più abbinato')} (${pages.length > 1 ? `${pages.length} pagine, ` : ''}${n === 1 ? '1 widget' : `${n} widget`})`;
+        const name = owner === 'local' ? tr('editor.settings.backup.thisPc') : (names.get(owner) ?? tr('editor.settings.backup.unpairedDevice'));
+        // Il nome per ultimo: è scritto dall'utente, e non deve passare per i segnaposto che vengono dopo.
+        return pages.length > 1 ? tr('editor.settings.backup.dashboardSummaryPages', { count: n, pages: pages.length, name }) : tr('editor.settings.backup.dashboardSummary', { count: n, name });
       });
-      parts.push({ what: 'Dashboard', text: list.length ? list.join(', ') : 'Tutte predefinite', missing: false });
+      parts.push({ what: tr('editor.settings.backup.dashboards'), text: list.length ? list.join(', ') : tr('editor.settings.backup.allDefault'), missing: false });
     }
-    if (doc.prefs && typeof doc.prefs === 'object') parts.push({ what: 'Orologio a PC spento', text: doc.prefs.idleScreen === false ? 'Spento' : 'Acceso', missing: false });
-    else parts.push({ what: 'Impostazioni', text: untouched, missing: true });
+    if (doc.prefs && typeof doc.prefs === 'object') parts.push({ what: tr('editor.settings.backup.idleClock'), text: doc.prefs.idleScreen === false ? tr('editor.settings.backup.off') : tr('editor.settings.backup.on'), missing: false });
+    else parts.push({ what: tr('editor.settings.backup.settings'), text: untouched, missing: true });
     let dropped: string[] = [];
     if (Array.isArray(doc.devices)) {
-      const names = doc.devices.map((d: any) => String(d?.name ?? 'Dispositivo'));
-      parts.push({ what: 'Dispositivi abbinati', text: names.length ? `${names.length}: ${names.join(', ')}` : 'Nessuno', missing: false });
+      const names = doc.devices.map((d: any) => String(d?.name ?? tr('editor.settings.backup.device')));
+      parts.push({ what: tr('editor.settings.backup.devices'), text: names.length ? `${names.length}: ${names.join(', ')}` : tr('editor.settings.backup.noDevices'), missing: false });
       const kept = new Set(doc.devices.map((d: any) => d?.id));
       dropped = (devices ?? []).filter((d) => !kept.has(d.id)).map((d) => d.name);
-    } else parts.push({ what: 'Dispositivi abbinati', text: untouched, missing: true });
+    } else parts.push({ what: tr('editor.settings.backup.devices'), text: untouched, missing: true });
     const when = typeof doc.created === 'string' ? new Date(doc.created) : null;
     chosen = {
       file: file.name,
       doc,
-      created: when && !isNaN(when.getTime()) ? when.toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' }) : null,
+      created: when && !isNaN(when.getTime()) ? when.toLocaleString(language(), { dateStyle: 'long', timeStyle: 'short' }) : null,
       parts,
       dropped,
     };
@@ -292,17 +296,17 @@
         body: JSON.stringify(chosen.doc),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body) backupError = body?.error ?? 'Ripristino non riuscito.';
+      if (!res.ok || !body) backupError = body?.error ?? tr('editor.settings.backup.restoreFailed');
       else {
         // Tutto quello che si vede qui e nell'editor deve dire subito la stessa cosa del servizio.
         prefs = body.prefs;
         if (body.applied?.dashboards) onrestored();
         chosen = null;
-        say('Backup ripristinato.');
+        say(tr('editor.settings.backup.restored'));
         await Promise.all([readDevices(), readService()]);
       }
     } catch {
-      backupError = 'Ripristino non riuscito: il servizio non ha risposto.';
+      backupError = tr('editor.settings.backup.restoreNoAnswer');
     }
     backupBusy = false;
   }
@@ -332,10 +336,10 @@
   });
 </script>
 
-<Dialog title="Impostazioni" {onclose} width={880} footer={false} flush>
+<Dialog title={tr('editor.settings.title')} {onclose} width={880} footer={false} flush>
   <div class="body">
     <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
-    <nav class="tabs" role="tablist" aria-orientation="vertical" aria-label="Sezioni delle impostazioni" onkeydown={onTabKey}>
+    <nav class="tabs" role="tablist" aria-orientation="vertical" aria-label={tr('editor.settings.tabsLabel')} onkeydown={onTabKey}>
       {#each TABS as t (t.key)}
         <button
           id="settings-tab-{t.key}"
@@ -355,27 +359,27 @@
 
     <div class="pane" id="settings-pane" role="tabpanel" aria-labelledby="settings-tab-{tab}">
       {#if misses >= 3 && !lanBusy}
-        <div class="ui-alert">▲ Il servizio non risponde. Nuovo tentativo in corso…</div>
+        <div class="ui-alert">▲ {tr('editor.settings.noAnswer')}</div>
       {/if}
 
       {#if tab === 'devices'}
-        <Section title="Rete locale">
-          <Setting title="Accesso dalla rete locale">
+        <Section title={tr('editor.settings.lan.section')}>
+          <Setting title={tr('editor.settings.lan.title')}>
             {#snippet control()}
-              <Switch checked={svc?.lan ?? false} label="Accesso dalla rete locale" disabled={!svc || lanBusy || !svc.canChangeLan} onchange={setLan} />
+              <Switch checked={svc?.lan ?? false} label={tr('editor.settings.lan.label')} disabled={!svc || lanBusy || !svc.canChangeLan} onchange={setLan} />
             {/snippet}
             {#if !svc}
-              Leggo lo stato…
+              {tr('editor.settings.lan.reading')}
             {:else if lanBusy}
-              Cambio in corso…
+              {tr('editor.settings.lan.changing')}
             {:else if svc.lan}
-              Aperto: tablet e telefoni della tua rete raggiungono questo PC. I dati li vede solo chi è abbinato.
+              {tr('editor.settings.lan.open')}
             {:else}
-              Chiuso: la dashboard si vede solo da questo PC e nel firewall di Windows non c'è nessuna regola.
+              {tr('editor.settings.lan.closed')}
             {/if}
           </Setting>
           {#if svc && !svc.canChangeLan}
-            <p class="ui-hint">Per aprire o chiudere il firewall il servizio deve girare come amministratore.</p>
+            <p class="ui-hint">{tr('editor.settings.lan.needsAdmin')}</p>
           {/if}
           {#if lanError}
             <p class="ui-hint bad">▲ {lanError}</p>
@@ -383,66 +387,79 @@
           {#if svc?.lan}
             {#each urls as url (url)}
               <div class="addr ui-box">
-                <span class="lbl">Indirizzo da aprire sul dispositivo</span>
+                <span class="lbl">{tr('editor.settings.lan.address')}</span>
                 <code>{url}</code>
-                <Button small icon="copy" onclick={() => copy(url)}>{copied === url ? 'Copiato' : 'Copia'}</Button>
+                <Button small icon="copy" onclick={() => copy(url)}>{copied === url ? tr('editor.settings.lan.copied') : tr('editor.settings.lan.copy')}</Button>
               </div>
             {:else}
-              <p class="ui-hint">Nessuna rete collegata: controlla cavo o Wi-Fi del PC.</p>
+              <p class="ui-hint">{tr('editor.settings.lan.noNetwork')}</p>
             {/each}
             {#if urls.length}
-              <p class="ui-hint">Il firewall lascia passare solo i dispositivi della stessa rete, e solo se in Windows la rete è impostata come privata.</p>
+              <p class="ui-hint">{tr('editor.settings.lan.firewallHint')}</p>
             {/if}
           {/if}
         </Section>
 
-        <Section title="Dispositivi abbinati">
+        <Section title={tr('editor.settings.paired.section')}>
           {#snippet aside()}
-            <Button small icon="qr" onclick={onpair}>Abbina un dispositivo…</Button>
+            <Button small icon="qr" onclick={onpair}>{tr('editor.settings.paired.pair')}</Button>
           {/snippet}
           {#if devices}
             <DeviceList {devices} onstate={(s) => (devices = s.devices)} {say} />
             {#if devices.length}
-              <p class="ui-hint">
-                Il nome si cambia cliccandoci sopra. <b>Animazioni automatiche</b>: movimento fluido sui computer, valori a scatto su tablet e
-                telefoni. Su un tablet economico le animazioni impegnavano la grafica del browser per più di un core intero (115% contro 20%
-                senza): scegli <b>Sempre</b> solo su dispositivi veloci.
-              </p>
+              <p class="ui-hint"><Rich key="editor.settings.paired.hint" /></p>
             {/if}
           {:else}
-            <p class="ui-hint">Carico l'elenco…</p>
+            <p class="ui-hint">{tr('editor.settings.paired.loading')}</p>
           {/if}
         </Section>
       {:else if tab === 'screen'}
-        <Section title="Quando il PC è spento">
-          <Setting title="Mostra l'orologio">
+        <Section title={tr('editor.settings.language.section')}>
+          <Setting title={tr('editor.settings.language.title')}>
+            {#snippet control()}
+              <select
+                class="ui-input language"
+                aria-label={tr('editor.settings.language.label')}
+                value={prefs?.language ?? ''}
+                disabled={!prefs || busy}
+                onchange={(e) => setPrefs({ language: e.currentTarget.value })}
+              >
+                {#each prefs?.languages ?? [] as l (l.code)}
+                  <option value={l.code}>{l.name}</option>
+                {/each}
+              </select>
+            {/snippet}
+            {tr('editor.settings.language.hint')}
+          </Setting>
+        </Section>
+        <Section title={tr('editor.settings.idle.section')}>
+          <Setting title={tr('editor.settings.idle.title')}>
             {#snippet control()}
               <Switch
                 checked={prefs?.idleScreen ?? false}
-                label="Mostra l'orologio quando il PC è spento"
+                label={tr('editor.settings.idle.label')}
                 disabled={!prefs || busy}
                 onchange={(on) => setPrefs({ idleScreen: on })}
               />
             {/snippet}
-            Se il PC non risponde da una decina di secondi, al posto dei widget fermi compare un orologio scuro che ogni minuto cambia posizione.
-            Quando il PC torna, torna la dashboard. Vale per le pagine già aperte: a PC spento non se ne possono aprire di nuove.
+            {tr('editor.settings.idle.hint')}
           </Setting>
         </Section>
       {:else if tab === 'backup'}
-        <Section title="Salva">
-          <Setting title="Salva un backup">
+        <Section title={tr('editor.settings.backup.saveSection')}>
+          <Setting title={tr('editor.settings.backup.saveTitle')}>
             {#snippet control()}
-              <Button icon="download" disabled={backupBusy} onclick={saveBackup}>Salva backup…</Button>
+              <Button icon="download" disabled={backupBusy} onclick={saveBackup}>{tr('editor.settings.backup.saveButton')}</Button>
             {/snippet}
-            Un solo file con le dashboard di tutti i dispositivi, le impostazioni e i dispositivi abbinati. Lo metti dove vuoi: una chiavetta, il cloud, un altro disco.
+            {tr('editor.settings.backup.saveHint')}
           </Setting>
         </Section>
-        <Section title="Ripristina">
-          <Setting title="Ripristina da un backup">
+        <Section title={tr('editor.settings.backup.restoreSection')}>
+          <Setting title={tr('editor.settings.backup.restoreTitle')}>
             {#snippet control()}
-              <Button icon="upload" disabled={backupBusy} onclick={() => picker?.click()}>Scegli file…</Button>
+              <Button icon="upload" disabled={backupBusy} onclick={() => picker?.click()}>{tr('editor.settings.backup.chooseFile')}</Button>
             {/snippet}
-            Scegli un file salvato da qui. Prima di applicarlo vedi cosa contiene; finché non confermi non cambia niente.
+            {tr('editor.settings.backup.restoreHint')}
           </Setting>
           <!-- Il selettore di file vero resta nascosto: lo apre il pulsante qui sopra. -->
           <input bind:this={picker} class="file" type="file" accept=".sidedeck" tabindex="-1" aria-hidden="true" onchange={chooseBackup} />
@@ -450,45 +467,40 @@
             <p class="ui-hint bad" role="alert">▲ {backupError}</p>
           {/if}
           {#if chosen}
-            <div bind:this={found} class="found ui-box" role="group" aria-label="Contenuto del backup scelto">
+            <div bind:this={found} class="found ui-box" role="group" aria-label={tr('editor.settings.backup.contentLabel')}>
               <div class="what">{chosen.file}</div>
-              <p class="when">{chosen.created ? `Salvato il ${chosen.created}` : 'Data del salvataggio non indicata'}</p>
+              <p class="when">{chosen.created ? tr('editor.settings.backup.savedOn', { date: chosen.created }) : tr('editor.settings.backup.noDate')}</p>
               <Facts plain items={chosen.parts.map((p) => ({ label: p.what, value: p.text, dim: p.missing }))} />
               {#if chosen.dropped.length}
-                <p class="ui-hint bad">
-                  ▲ {chosen.dropped.length === 1 ? 'Un dispositivo abbinato adesso non è nel backup e verrà scollegato' : 'Questi dispositivi abbinati adesso non sono nel backup e verranno scollegati'}:
-                  {chosen.dropped.join(', ')}. Per rientrare andranno abbinati di nuovo.
-                </p>
+                <p class="ui-hint bad">▲ {tr('editor.settings.backup.dropped', { count: chosen.dropped.length, names: chosen.dropped.join(', ') })}</p>
               {/if}
               <div class="confirm">
-                <Button variant="primary" disabled={backupBusy} onclick={restoreBackup}>{backupBusy ? 'Ripristino…' : 'Ripristina questo backup'}</Button>
-                <Button disabled={backupBusy} onclick={() => (chosen = null)}>Annulla</Button>
+                <Button variant="primary" disabled={backupBusy} onclick={restoreBackup}>{backupBusy ? tr('editor.settings.backup.restoring') : tr('editor.settings.backup.restore')}</Button>
+                <Button disabled={backupBusy} onclick={() => (chosen = null)}>{tr('common.cancel')}</Button>
               </div>
             </div>
           {/if}
           <p class="ui-hint">
-            Un ripristino sostituisce le dashboard, le impostazioni e i dispositivi di adesso, e non si torna indietro: conviene salvare un backup prima.
-            <br /><b>Cosa non c'è nel backup</b>: l'apertura della rete locale (è una regola del firewall di Windows: si riapre da
-            «Dispositivi») e le chiavi dei dispositivi, di cui c'è solo l'impronta: con il file nessuno può entrare al posto loro.
+            {tr('editor.settings.backup.warning')}
+            <br /><Rich key="editor.settings.backup.notIncluded" />
           </p>
         </Section>
       {:else}
-        <Section title="Stato">
+        <Section title={tr('editor.settings.service.section')}>
           <Facts
             items={[
-              { label: 'Sensori', value: sensorsText },
-              { label: 'Pagine collegate adesso', value: svc?.clients ?? '—' },
-              { label: 'Porta', value: svc?.port ?? '—' },
+              { label: tr('editor.settings.service.sensors'), value: sensorsText },
+              { label: tr('editor.settings.service.clients'), value: svc?.clients ?? '—' },
+              { label: tr('editor.settings.service.port'), value: svc?.port ?? '—' },
             ]}
           />
           {#if sensorsHint}
             <p class="ui-hint">▲ {sensorsHint}</p>
           {/if}
         </Section>
-        <Section title="Componenti di terze parti">
+        <Section title={tr('editor.settings.service.thirdParty')}>
           <p class="ui-hint">
-            I sensori sono letti con <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitor</a>
-            (licenza MPL 2.0) e con il driver <a href="https://pawnio.eu" target="_blank" rel="noopener">PawnIO</a> di namazso (licenza GPL 2).
+            <Rich key="editor.settings.service.credits" links={['https://github.com/LibreHardwareMonitor/LibreHardwareMonitor', 'https://pawnio.eu']} />
           </p>
         </Section>
       {/if}
@@ -497,6 +509,10 @@
 </Dialog>
 
 <style>
+  .language {
+    flex: none;
+    width: 170px;
+  }
   .body {
     /* Altezza uguale per tutte le schede: passando dall'una all'altra la finestra non cambia misura.
        Su schermi bassi si accorcia, e a scorrere è solo il contenuto della scheda. */

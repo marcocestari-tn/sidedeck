@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import { MAX_PAGES, pageName, type Layout } from '../lib/layout';
   import Glyph from './ui/Glyph.svelte';
   import IconButton from './ui/IconButton.svelte';
@@ -21,19 +22,19 @@
   } = $props();
 </script>
 
-<div class="pagebar" role="tablist" aria-label="Pagine della dashboard">
+<div class="pagebar" role="tablist" aria-label={tr('editor.tabs.label')}>
   {#each doc.pages as p, i (p.id)}
     {@const name = pageName(p, i)}
     <div class="tab" class:on={i === index}>
       <button class="open" role="tab" aria-selected={i === index} onclick={() => onshow(p.id)}>{name}</button>
-      <button class="edit" aria-label="Modifica {name}" title="Modifica la pagina: nome, eliminazione" onclick={() => onedit(p.id)}><Glyph name="pencil" size={13} /></button>
+      <button class="edit" aria-label={tr('editor.tabs.editLabel', { name })} title={tr('editor.tabs.editHint')} onclick={() => onedit(p.id)}><Glyph name="pencil" size={13} /></button>
     </div>
   {/each}
   <IconButton
     icon="plus"
     small
-    label="Aggiungi una pagina"
-    title={doc.pages.length >= MAX_PAGES ? `Una dashboard ha al massimo ${MAX_PAGES} pagine` : 'Aggiungi una pagina: sul dispositivo le pagine si scorrono di lato'}
+    label={tr('editor.tabs.add')}
+    title={doc.pages.length >= MAX_PAGES ? tr('editor.tabs.maxPages', { max: MAX_PAGES }) : tr('editor.tabs.addHint')}
     disabled={doc.pages.length >= MAX_PAGES}
     onclick={onadd}
   />

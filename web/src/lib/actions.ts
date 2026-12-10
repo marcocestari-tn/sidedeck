@@ -1,3 +1,4 @@
+import { tr } from './i18n';
 import { pageName, type Action, type Layout } from './layout';
 import { peers } from './peers.svelte';
 
@@ -7,11 +8,11 @@ import { peers } from './peers.svelte';
 export type Kind = Action['kind'];
 
 export const KINDS: { kind: Kind; label: string }[] = [
-  { kind: 'page', label: 'Vai a una pagina' },
-  { kind: 'show', label: 'Cambia pagina su un altro dispositivo' },
-  { kind: 'media', label: 'Multimedia, volume e microfono' },
-  { kind: 'keys', label: 'Scorciatoia da tastiera' },
-  { kind: 'open', label: 'Apri programma o sito' },
+  { kind: 'page', label: tr('action.kind.page') },
+  { kind: 'show', label: tr('action.kind.show') },
+  { kind: 'media', label: tr('action.kind.media') },
+  { kind: 'keys', label: tr('action.kind.keys') },
+  { kind: 'open', label: tr('action.kind.open') },
 ];
 
 /**
@@ -20,14 +21,14 @@ export const KINDS: { kind: Kind; label: string }[] = [
  * stato ha lo stesso nome del comando (vedi src/SideDeck.Shared/PcState.cs).
  */
 export const MEDIA: { key: string; label: string; icon: string; on?: string }[] = [
-  { key: 'playPause', label: 'Play / Pausa', icon: 'playpause' },
-  { key: 'next', label: 'Brano successivo', icon: 'next' },
-  { key: 'prev', label: 'Brano precedente', icon: 'prev' },
-  { key: 'stop', label: 'Stop', icon: 'stop' },
-  { key: 'volUp', label: 'Volume su', icon: 'volup' },
-  { key: 'volDown', label: 'Volume giù', icon: 'voldown' },
-  { key: 'mute', label: 'Muto', icon: 'volume', on: 'mute' },
-  { key: 'micMute', label: 'Microfono', icon: 'mic', on: 'micoff' },
+  { key: 'playPause', label: tr('action.media.playPause'), icon: 'playpause' },
+  { key: 'next', label: tr('action.media.next'), icon: 'next' },
+  { key: 'prev', label: tr('action.media.prev'), icon: 'prev' },
+  { key: 'stop', label: tr('action.media.stop'), icon: 'stop' },
+  { key: 'volUp', label: tr('action.media.volUp'), icon: 'volup' },
+  { key: 'volDown', label: tr('action.media.volDown'), icon: 'voldown' },
+  { key: 'mute', label: tr('action.media.mute'), icon: 'volume', on: 'mute' },
+  { key: 'micMute', label: tr('action.media.micMute'), icon: 'mic', on: 'micoff' },
 ];
 
 /**
@@ -44,7 +45,7 @@ export function follows(action: Action | undefined): { state: string; icon: stri
 export const MODS: { key: string; label: string }[] = [
   { key: 'ctrl', label: 'Ctrl' },
   { key: 'alt', label: 'Alt' },
-  { key: 'shift', label: 'Maiusc' },
+  { key: 'shift', label: tr('action.mod.shift') },
   { key: 'win', label: 'Win' },
 ];
 
@@ -52,28 +53,28 @@ const range = (from: number, count: number, make: (n: number) => string) => Arra
 const plain = (keys: string[]) => keys.map((key) => ({ key, label: key }));
 
 export const KEY_GROUPS: { label: string; keys: { key: string; label: string }[] }[] = [
-  { label: 'Tasti funzione', keys: plain(range(1, 24, (n) => `F${n}`)) },
-  { label: 'Lettere', keys: plain(range(65, 26, (n) => String.fromCharCode(n))) },
-  { label: 'Numeri', keys: plain(range(0, 10, String)) },
+  { label: tr('action.keyGroup.function'), keys: plain(range(1, 24, (n) => `F${n}`)) },
+  { label: tr('action.keyGroup.letters'), keys: plain(range(65, 26, (n) => String.fromCharCode(n))) },
+  { label: tr('action.keyGroup.numbers'), keys: plain(range(0, 10, String)) },
   {
-    label: 'Altri tasti',
+    label: tr('action.keyGroup.other'),
     keys: [
-      { key: 'Enter', label: 'Invio' },
+      { key: 'Enter', label: tr('action.key.enter') },
       { key: 'Esc', label: 'Esc' },
       { key: 'Tab', label: 'Tab' },
-      { key: 'Space', label: 'Spazio' },
+      { key: 'Space', label: tr('action.key.space') },
       { key: 'Backspace', label: 'Backspace' },
-      { key: 'Delete', label: 'Canc' },
-      { key: 'Insert', label: 'Ins' },
-      { key: 'Home', label: 'Inizio' },
-      { key: 'End', label: 'Fine' },
-      { key: 'PageUp', label: 'Pag su' },
-      { key: 'PageDown', label: 'Pag giù' },
-      { key: 'Up', label: 'Freccia su' },
-      { key: 'Down', label: 'Freccia giù' },
-      { key: 'Left', label: 'Freccia sinistra' },
-      { key: 'Right', label: 'Freccia destra' },
-      { key: 'PrintScreen', label: 'Stamp' },
+      { key: 'Delete', label: tr('action.key.delete') },
+      { key: 'Insert', label: tr('action.key.insert') },
+      { key: 'Home', label: tr('action.key.home') },
+      { key: 'End', label: tr('action.key.end') },
+      { key: 'PageUp', label: tr('action.key.pageUp') },
+      { key: 'PageDown', label: tr('action.key.pageDown') },
+      { key: 'Up', label: tr('action.key.up') },
+      { key: 'Down', label: tr('action.key.down') },
+      { key: 'Left', label: tr('action.key.left') },
+      { key: 'Right', label: tr('action.key.right') },
+      { key: 'PrintScreen', label: tr('action.key.printScreen') },
     ],
   },
 ];
@@ -163,31 +164,31 @@ export function fresh(kind: Kind, layout: Layout, current?: string): Action {
 
 /** Il riassunto di un'azione per l'editor: cosa fa, con che cosa, e se le manca qualcosa per funzionare. */
 export function describe(action: Action | undefined, layout: Layout): { name: string; sub: string; warn: boolean } {
-  if (!action) return { name: 'Nessuna azione', sub: 'Toccandolo non succede niente', warn: true };
+  if (!action) return { name: tr('action.describe.none'), sub: tr('action.describe.noneSub'), warn: true };
   switch (action.kind) {
     case 'page': {
       const name = pageOf(action, layout);
       return name
-        ? { name: `Vai a «${name}»`, sub: 'Cambia pagina sul dispositivo', warn: false }
-        : { name: 'Vai a una pagina', sub: 'La pagina scelta non c’è più', warn: true };
+        ? { name: tr('action.describe.page', { page: name }), sub: tr('action.describe.pageSub'), warn: false }
+        : { name: tr('action.kind.page'), sub: tr('action.describe.pageGone'), warn: true };
     }
     case 'show': {
       const { peer, page } = aimOf(action);
       // Capita con una dashboard copiata da un altro dispositivo: il pulsante punta a quello su cui sta adesso.
-      if (action.device === peers.self) return { name: 'Cambia pagina su questo stesso dispositivo', sub: 'Qui serve «Vai a una pagina»', warn: true };
-      if (!peer) return { name: 'Cambia pagina su un altro dispositivo', sub: 'Il dispositivo scelto non c’è più', warn: true };
-      if (!page) return { name: `Cambia pagina su «${peer.name}»`, sub: peer.pages ? 'La pagina scelta non c’è più' : 'Su un altro dispositivo', warn: !!peer.pages };
-      return { name: `«${peer.name}»: vai a «${page.name}»`, sub: 'Su un altro dispositivo, a PC acceso', warn: false };
+      if (action.device === peers.self) return { name: tr('action.describe.showSelf'), sub: tr('action.describe.showSelfSub'), warn: true };
+      if (!peer) return { name: tr('action.kind.show'), sub: tr('action.describe.deviceGone'), warn: true };
+      if (!page) return { name: tr('action.describe.showDevice', { device: peer.name }), sub: peer.pages ? tr('action.describe.pageGone') : tr('action.describe.elsewhere'), warn: !!peer.pages };
+      return { name: tr('action.describe.showPage', { device: peer.name, page: page.name }), sub: tr('action.describe.showPageSub'), warn: false };
     }
     case 'media':
-      return { name: MEDIA.find((m) => m.key === action.key)?.label ?? action.key, sub: action.key === 'micMute' ? 'Microfono di Windows' : 'Multimedia e volume del PC', warn: false };
+      return { name: MEDIA.find((m) => m.key === action.key)?.label ?? action.key, sub: action.key === 'micMute' ? tr('action.describe.micSub') : tr('action.describe.mediaSub'), warn: false };
     case 'keys':
-      return { name: shortcutText(action), sub: 'Scorciatoia da tastiera sul PC', warn: false };
+      return { name: shortcutText(action), sub: tr('action.describe.keysSub'), warn: false };
     case 'open': {
       const target = cleanTarget(action.target);
       return target
-        ? { name: target, sub: action.args ? `Si apre sul PC · argomenti: ${action.args}` : 'Si apre sul PC', warn: false }
-        : { name: 'Apri programma o sito', sub: 'Non è indicato cosa aprire', warn: true };
+        ? { name: target, sub: action.args ? tr('action.describe.openArgsSub', { args: action.args }) : tr('action.describe.openSub'), warn: false }
+        : { name: tr('action.kind.open'), sub: tr('action.describe.openMissingSub'), warn: true };
     }
   }
 }
@@ -215,17 +216,17 @@ export function defaultIcon(action: Action): string {
 export function defaultTitle(action: Action, layout: Layout): string {
   switch (action.kind) {
     case 'page':
-      return pageOf(action, layout) ?? 'Pagina';
+      return pageOf(action, layout) ?? tr('action.title.page');
     case 'show':
-      return aimOf(action).page?.name ?? 'Pagina';
+      return aimOf(action).page?.name ?? tr('action.title.page');
     case 'media':
-      return MEDIA.find((m) => m.key === action.key)?.label ?? 'Multimedia';
+      return MEDIA.find((m) => m.key === action.key)?.label ?? tr('action.title.media');
     case 'keys':
       return shortcutText(action);
     case 'open': {
       // Il nome del sito o del programma; finché non c'è scritto niente da cui leggerlo, «Apri».
       const target = cleanTarget(action.target);
-      return (isWeb(target) ? siteName(target) : programName(target)) ?? 'Apri';
+      return (isWeb(target) ? siteName(target) : programName(target)) ?? tr('action.title.open');
     }
   }
 }

@@ -1,6 +1,8 @@
 // Le immagini dei pulsanti: stanno sul PC, ognuna con un identificativo ricavato dal suo contenuto, e nel layout
 // c'è solo quell'identificativo ("image" del widget). Qui si chiedono e si caricano.
 
+import { tr } from './i18n';
+
 /** L'indirizzo da cui una pagina (dashboard o editor) prende un'immagine. */
 export const imageUrl = (id: string) => `/api/images/${id}`;
 
@@ -10,9 +12,9 @@ async function send(path: string, init: RequestInit): Promise<Result> {
   try {
     const res = await fetch(path, { method: 'POST', ...init });
     const body = await res.json().catch(() => ({}));
-    return res.ok && typeof body.id === 'string' ? { id: body.id } : { error: body.error ?? 'Il servizio non ha accettato l’immagine.' };
+    return res.ok && typeof body.id === 'string' ? { id: body.id } : { error: body.error ?? tr('lib.images.refused') };
   } catch {
-    return { error: 'Il servizio non risponde.' };
+    return { error: tr('lib.images.noAnswer') };
   }
 }
 
@@ -33,7 +35,7 @@ export async function uploadImage(file: File): Promise<Result> {
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    return { error: 'Questo file non è un’immagine che il browser sa leggere.' };
+    return { error: tr('lib.images.notImage') };
   }
   const scale = Math.min(1, SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -44,7 +46,7 @@ export async function uploadImage(file: File): Promise<Result> {
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!png) return { error: 'Non sono riuscito a preparare l’immagine.' };
+  if (!png) return { error: tr('lib.images.failed') };
   return send('/api/admin/images', { headers: { 'Content-Type': 'image/png' }, body: png });
 }
 

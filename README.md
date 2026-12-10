@@ -11,9 +11,11 @@ Free, open source, no account, no cloud. Everything stays on your home network.
 
 *[Leggilo in italiano](README.it.md)*
 
+![A desk in 3D: a tablet next to the PC shows the dashboard, and a phone near the keyboard flips its pages](docs/media/sidedeck-desk.gif)
+
 ![A tablet showing the SideDeck dashboard: processor, graphics card and memory gauges, clock, network and per-thread load](docs/media/tablet.png)
 
-▶ [Watch the short tour](docs/media/sidedeck-promo.mp4)
+▶ [Watch the short tour](docs/media/sidedeck-promo.mp4) · [the editor in one minute](docs/media/sidedeck-editor.mp4) · [the desk clip as a video](docs/media/sidedeck-desk.mp4)
 
 ## What it does
 
@@ -49,8 +51,15 @@ Free, open source, no account, no cloud. Everything stays on your home network.
 - One dashboard per device, each with its own pages, grid and orientation. A side shelf keeps the widgets you
   are not using.
 - Backup and restore of everything in one file.
+- **English and Italian** out of the box, chosen in the settings; a new language is one JSON file (see
+  [Languages](#languages)).
 
 ![The SideDeck editor: device preview, widget shelf and the panel of the selected widget](docs/media/editor.png)
+
+The real editor at work: looking around, building a dashboard from scratch, adding a sensor and a page,
+changing language ([as a video](docs/media/sidedeck-editor.mp4)).
+
+![A recording of the editor: a gauge is dragged onto an empty grid, a sensor is added to it, more widgets and a second page follow, then the language changes](docs/media/sidedeck-editor.gif)
 
 **Any device, nothing to install**
 
@@ -87,7 +96,7 @@ To build the setup, first put the official PawnIO installer in `third_party\pawn
 [third_party/pawnio/README.md](third_party/pawnio/README.md): it is not part of this repository), then:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.0.0.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.0.exe
 ```
 
 Run the setup as administrator. It installs the `SideDeck` Windows service, registers the helper that starts
@@ -96,9 +105,9 @@ with your Windows session, and adds two shortcuts: the editor and the dashboard.
 Then:
 
 1. Open the editor on the PC: `http://localhost:8750/editor`.
-2. In **Impostazioni** (settings), turn on *Accesso dalla rete locale*: it opens port 8750 for private
-   networks and the local subnet only.
-3. Choose *Abbina un dispositivo* (pair a device) and scan the QR code with the tablet or the phone, or type
+2. In **Settings**, turn on *Local network access*: it opens port 8750 for private networks and the local
+   subnet only.
+3. Choose *Pair a device* and scan the QR code with the tablet or the phone, or type
    the address and the code in its browser.
 4. Lay out its dashboard. The device follows as you go.
 
@@ -125,10 +134,34 @@ sign it with a key of your own.
 | `src/SideDeck.Service` | The Windows service (ASP.NET Core, .NET 8): sensors, history, dashboards, pairing, HTTP and WebSocket. |
 | `src/SideDeck.Helper` | A small program in the user's session: presses keys, opens programs, reads and controls media and audio. Never elevated. |
 | `web` | Dashboard and editor: Svelte 5, Vite, TypeScript. |
+| `locales` | Every text of the interface, one JSON file per language. |
 | `android` | The optional Android shell (plain Java, no libraries). |
 | `tools/installer` | The Inno Setup script. |
 
 [AGENTS.md](AGENTS.md) (in Italian) is the full map of the code and of the rules the project follows.
+
+## Languages
+
+SideDeck speaks **English and Italian**. The language is chosen in the editor (**Settings → Screen →
+Language**) and applies to the editor, to the dashboards on every device and to the icon next to the Windows
+clock; until you choose, it follows the language of Windows. The titles and names you typed yourself never
+change.
+
+Every text lives in one file per language, [`locales/en.json`](locales/en.json) and
+[`locales/it.json`](locales/it.json): plain nested JSON, with `{placeholders}` in braces, read by the pages,
+the service and the helper alike. **To add a language:**
+
+1. Copy `locales/en.json` to `locales/<code>.json` (`de.json`, `ja.json`, `pt-BR.json`…) and translate the
+   values. Set `"$language"` to the name of the language in the language itself. Leave the keys, the
+   `{placeholders}` and the `<b>`/`<a1>` marks as they are. A text with `one`/`other` forms is a plural: use
+   the forms your language needs (`zero`, `one`, `two`, `few`, `many`, `other`).
+2. Run `node tools/check-locales.mjs`: it lists what is missing or does not match the English file. Anything
+   you leave out is shown in English.
+3. Build (see above), start a test instance and pick your language in the settings.
+4. Open a pull request with that one file.
+
+Optional extras: the Android shell follows the language of the device and keeps its few texts in
+`android/res/values-<code>/strings.xml`; the setup has its own messages in `tools/installer/SideDeck.iss`.
 
 ## Security model, in short
 
@@ -147,7 +180,6 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 
 ## Known limits
 
-- The interface is **in Italian only**. Translations are welcome.
 - Windows only on the PC side; the setup is not code-signed.
 - Full sensors need the PawnIO driver and a service running as administrator (the installed service does).
 - FPS come from Windows presentation events: they are the time between frames, not the click-to-photon

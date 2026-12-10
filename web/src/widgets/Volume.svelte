@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import type { WidgetDef } from '../lib/layout';
   import { REFUSAL, live, onDisplay, tune, type VolumeAsk } from '../lib/live.svelte';
   import Icon from './Icon.svelte';
@@ -144,11 +145,11 @@
       style:--level="{level ?? 0}%"
       role="slider"
       tabindex="-1"
-      aria-label="Volume del PC"
+      aria-label={tr('widget.volume.label')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={level ?? 0}
-      aria-valuetext={level === null ? 'Non disponibile' : `${level}%${muted ? ', muto' : ''}`}
+      aria-valuetext={level === null ? tr('widget.volume.unavailable') : muted ? tr('widget.volume.levelMuted', { level }) : `${level}%`}
       onpointerdown={down}
       onpointermove={move}
       onpointerup={up}
@@ -159,10 +160,10 @@
       <span class="in over" aria-hidden="true">{@render reading()}</span>
     </div>
     <div class="keys">
-      {@render key('volDown', 'down', 'voldown', 'Volume giù')}
-      {@render key('mute', 'mute', muted ? 'mute' : 'volume', muted ? 'Riattiva l’audio' : 'Muto', muted)}
-      {@render key('volUp', 'up', 'volup', 'Volume su')}
-      {@render key('micMute', 'mic', micMuted ? 'micoff' : 'mic', micMuted ? 'Riattiva il microfono' : 'Microfono muto', micMuted)}
+      {@render key('volDown', 'down', 'voldown', tr('widget.volume.down'))}
+      {@render key('mute', 'mute', muted ? 'mute' : 'volume', muted ? tr('widget.volume.unmute') : tr('widget.volume.mute'), muted)}
+      {@render key('volUp', 'up', 'volup', tr('widget.volume.up'))}
+      {@render key('micMute', 'mic', micMuted ? 'micoff' : 'mic', micMuted ? tr('widget.volume.micUnmute') : tr('widget.volume.micMute'), micMuted)}
     </div>
   </div>
 </div>

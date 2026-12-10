@@ -1,15 +1,16 @@
+import { tr } from './i18n';
 import type { Threshold } from './layout';
 
 /** Colori proposti nell'editor; se ne può comunque scegliere uno qualsiasi. */
 export const PALETTE: { name: string; color: string }[] = [
-  { name: 'Verde', color: '#3fb950' },
-  { name: 'Giallo', color: '#fbb315' },
-  { name: 'Arancione', color: '#e76624' },
-  { name: 'Rosso', color: '#dc3c3d' },
-  { name: 'Blu', color: '#338ced' },
-  { name: 'Azzurro', color: '#39c5cf' },
-  { name: 'Viola', color: '#a371f7' },
-  { name: 'Bianco', color: '#efefef' },
+  { name: tr('lib.thresholds.green'), color: '#3fb950' },
+  { name: tr('lib.thresholds.yellow'), color: '#fbb315' },
+  { name: tr('lib.thresholds.orange'), color: '#e76624' },
+  { name: tr('lib.thresholds.red'), color: '#dc3c3d' },
+  { name: tr('lib.thresholds.blue'), color: '#338ced' },
+  { name: tr('lib.thresholds.cyan'), color: '#39c5cf' },
+  { name: tr('lib.thresholds.purple'), color: '#a371f7' },
+  { name: tr('lib.thresholds.white'), color: '#efefef' },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;

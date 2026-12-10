@@ -54,7 +54,7 @@ public sealed class LanAccess
 
         dynamic rule = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FWRule", throwOnError: true)!)!;
         rule.Name = RuleName;
-        rule.Description = "Dashboard sensori SideDeck: accesso dalla rete locale privata.";
+        rule.Description = Texts.T("service.lan.rule");
         rule.ApplicationName = Environment.ProcessPath;
         rule.Protocol = ProtocolTcp; // va impostato prima delle porte
         rule.LocalPorts = _port.ToString();

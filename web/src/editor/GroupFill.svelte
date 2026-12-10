@@ -1,5 +1,6 @@
 <script lang="ts">
   import { live } from '../lib/live.svelte';
+  import { tr } from '../lib/i18n';
   import { indexOf, type WidgetDef } from '../lib/layout';
   import { typeLabel } from '../lib/format';
   import Button from './ui/Button.svelte';
@@ -36,22 +37,21 @@
 </script>
 
 {#if !open}
-  <Button variant="dashed" icon="plus" wide onclick={() => (open = true)}>Aggiungi un gruppo di sensori</Button>
+  <Button variant="dashed" icon="plus" wide onclick={() => (open = true)}>{tr('editor.fill.open')}</Button>
 {:else}
   <div class="group ui-box">
     <p class="ui-hint">
-      Tutti i sensori di un componente in un colpo solo (per esempio i thread del processore), invece di cercarli uno per uno. Finiscono
-      nell'elenco qui sopra come gli altri: poi li togli o li riordini uno per uno.
+      {tr('editor.fill.hint')}
     </p>
-    <Field label="Componente">
+    <Field label={tr('editor.fill.component')}>
       <select class="ui-input" value={hw} onchange={(e) => (pickedHw = e.currentTarget.value)}>
-        {#if !hw}<option value="">Scegli…</option>{/if}
+        {#if !hw}<option value="">{tr('editor.fill.choose')}</option>{/if}
         {#each hwNames as name (name)}
           <option value={name}>{name}</option>
         {/each}
       </select>
     </Field>
-    <Field label="Tipo di valore">
+    <Field label={tr('editor.fill.valueType')}>
       <select class="ui-input" value={type} disabled={!hw} onchange={(e) => (pickedType = e.currentTarget.value)}>
         {#each typesOf(hw) as t (t)}
           <option value={t}>{typeLabel(t)}</option>
@@ -59,9 +59,9 @@
       </select>
     </Field>
     <div class="actions">
-      <Button onclick={() => (open = false)}>Annulla</Button>
+      <Button onclick={() => (open = false)}>{tr('common.cancel')}</Button>
       <Button variant="primary" disabled={!missing.length} onclick={add}>
-        {!ids.length ? 'Nessun sensore' : !missing.length ? 'Sono già tutti nell’elenco' : missing.length === 1 ? 'Aggiungi 1 sensore' : `Aggiungi ${missing.length} sensori`}
+        {!ids.length ? tr('editor.fill.none') : !missing.length ? tr('editor.fill.allThere') : tr('editor.fill.add', { count: missing.length })}
       </Button>
     </div>
   </div>

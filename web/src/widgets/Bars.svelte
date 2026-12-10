@@ -1,5 +1,6 @@
 <script lang="ts">
   import { live } from '../lib/live.svelte';
+  import { tr } from '../lib/i18n';
   import { indexesOf, type WidgetDef } from '../lib/layout';
   import { fmt, naturalMax } from '../lib/format';
   import { bandFor, colorFor } from '../lib/thresholds';
@@ -26,9 +27,9 @@
     <div class="head">
       <Title {w} />
       {#if peak !== null}
-        <div class="now"><span class="k">picco</span><span style:color={w.colorValue ? (peakBand?.color ?? null) : null}>{shown.text}</span><span class="unit">{shown.unit}</span></div>
+        <div class="now"><span class="k">{tr('widget.bars.peak')}</span><span style:color={w.colorValue ? (peakBand?.color ?? null) : null}>{shown.text}</span><span class="unit">{shown.unit}</span></div>
       {:else if idxs.length === 0 && live.status === 'live'}
-        <div class="now"><span class="k">non disponibile</span></div>
+        <div class="now"><span class="k">{tr('widget.unavailable')}</span></div>
       {/if}
     </div>
     <div class="bars">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../../lib/i18n';
   import type { Threshold } from '../../lib/layout';
 
   // I colori di «colore in base al valore», in piccolo: dicono che ci sono senza aprire niente.
@@ -8,7 +9,7 @@
 </script>
 
 {#if bands.length}
-  <span class="chips" title={title ?? (bands.some((b) => b.blink) ? 'Cambia colore in base al valore, con lampeggio' : 'Cambia colore in base al valore')}>
+  <span class="chips" title={title ?? (bands.some((b) => b.blink) ? tr('editor.ui.colourByValueBlink') : tr('editor.ui.colourByValue'))}>
     {#each bands as b, k (k)}<i style:background={b.color} class:bell={b.blink}></i>{/each}
   </span>
 {/if}

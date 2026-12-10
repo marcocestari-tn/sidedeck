@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
     /** La prima volta: si cerca il PC sulla rete, senza chiedere niente. */
     private void search() {
         TextView note = new TextView(this);
-        note.setText("Cerco SideDeck sulla rete…");
+        note.setText(R.string.searching);
         note.setTextColor(0x99FFFFFF);
         note.setTextSize(22);
         note.setGravity(Gravity.CENTER);
@@ -166,13 +166,12 @@ public class MainActivity extends Activity {
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         field.setHint("192.168.1.10");
         new AlertDialog.Builder(this)
-                .setTitle("Non trovo SideDeck")
-                .setMessage("Il PC deve essere acceso, sulla stessa rete, e con «Accesso dalla rete locale» attivo nelle impostazioni di SideDeck. "
-                        + "Se è tutto a posto puoi scrivere qui il suo indirizzo: è quello che l'editor mostra in «Abbina un dispositivo».")
+                .setTitle(R.string.not_found_title)
+                .setMessage(R.string.not_found_message)
                 .setView(field)
                 .setCancelable(false)
-                .setNegativeButton("Cerca di nuovo", (d, w) -> search())
-                .setPositiveButton("Apri", (d, w) -> {
+                .setNegativeButton(R.string.search_again, (d, w) -> search())
+                .setPositiveButton(R.string.open, (d, w) -> {
                     if (field.getText().toString().trim().isEmpty()) search();
                     else remember(clean(field.getText().toString()));
                 })

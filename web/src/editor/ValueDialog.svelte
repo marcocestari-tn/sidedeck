@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import { live } from '../lib/live.svelte';
   import type { ListItem, WidgetDef } from '../lib/layout';
   import { colorFor, lineColor, validColor } from '../lib/thresholds';
@@ -73,13 +74,13 @@
     if (item) {
       const r = rowsFor([item], live.sensors, live.values)[0];
       // Di una linea il numero resta del colore del testo: il colore lo porta il suo segno, come sulla card.
-      if (line) return { label: r.label || 'Senza etichetta', parts: r.parts, missing: r.missing, color: null, swatch: r.color ?? ownColor };
-      return { label: r.label || 'Senza etichetta', parts: r.parts, missing: r.missing, color: r.color, swatch: null as string | null };
+      if (line) return { label: r.label || tr('editor.value.noLabel'), parts: r.parts, missing: r.missing, color: null, swatch: r.color ?? ownColor };
+      return { label: r.label || tr('editor.value.noLabel'), parts: r.parts, missing: r.missing, color: r.color, swatch: null as string | null };
     }
     const shown = fmt(raw.value, raw.type);
     const color = colorFor(raw.value, widget!.thresholds);
     return {
-      label: bars ? 'La barra più alta, adesso' : widget!.title || title,
+      label: bars ? tr('editor.value.highestBar') : widget!.title || title,
       parts: [shown],
       missing: raw.value === null,
       // Sulla card il colore va su arco, barra o linea; sul numero solo con «Colora anche il numero».
@@ -126,21 +127,21 @@
 <Dialog {title} {onclose} {onremove}>
   {#snippet top()}
     <!-- Come si vede sulla card, con il valore di adesso e il colore che gli spetta. -->
-    <div class="preview" class:inline={kind === 'listrow'} aria-label="Anteprima">
+    <div class="preview" class:inline={kind === 'listrow'} aria-label={tr('editor.value.preview')}>
       <span class="plabel">{#if item?.icon}<Icon name={item.icon} />{/if}{preview.label}</span>
       <span class="pval" class:missing={preview.missing} style:color={preview.color}>
-        {#if preview.swatch}<i class="swatch" style:background={preview.swatch} title="Il colore di adesso"></i>{/if}<Reading parts={preview.parts} />
+        {#if preview.swatch}<i class="swatch" style:background={preview.swatch} title={tr('editor.value.colourNow')}></i>{/if}<Reading parts={preview.parts} />
       </span>
     </div>
   {/snippet}
 
   {#if kind === 'line' && item}
-    <Section title="Etichetta">
-      <input class="ui-input" type="text" bind:value={item.label} placeholder="Etichetta" aria-label="Etichetta" />
-      <p class="ui-hint">Si legge a sinistra della sua striscia, quando il grafico ha più linee.</p>
+    <Section title={tr('editor.value.label.section')}>
+      <input class="ui-input" type="text" bind:value={item.label} placeholder={tr('editor.value.label.field')} aria-label={tr('editor.value.label.field')} />
+      <p class="ui-hint">{tr('editor.value.label.lineHint')}</p>
     </Section>
   {:else if item}
-    <Section title="Etichetta e icona">
+    <Section title={tr('editor.value.label.sectionIcon')}>
       <IconPicker
         value={item.icon}
         onpick={(name) => {
@@ -148,49 +149,49 @@
           else delete item.icon;
         }}
       >
-        <input class="ui-input" type="text" bind:value={item.label} placeholder="Etichetta" aria-label="Etichetta" />
+        <input class="ui-input" type="text" bind:value={item.label} placeholder={tr('editor.value.label.field')} aria-label={tr('editor.value.label.field')} />
       </IconPicker>
     </Section>
   {/if}
 
 
-  <Section title={bars ? `Barre · ${count === 1 ? '1 sensore' : `${count} sensori`}` : 'Sensori'}>
+  <Section title={bars ? tr('editor.value.sensors.bars', { count }) : tr('editor.value.sensors.section')}>
     <SensorList
       ids={target.sensors ?? []}
       {withAgg}
       withEach={!!item && !line}
       agg={target.agg}
-      label={item ? item.label : 'valore del widget'}
-      empty={bars ? 'Aggiungi un sensore' : 'Scegli un sensore'}
+      label={item ? item.label : tr('editor.value.sensors.widgetLabel')}
+      empty={bars ? tr('editor.value.sensors.add') : tr('editor.value.sensors.choose')}
       onchange={(ids, agg) => setSensors(target, ids, agg)}
     />
     {#if bars && widget}<GroupFill w={widget} />{/if}
     {#if !target.sensors?.length}
-      <p class="ui-hint warn">▲ Senza un sensore qui sulla card non si vede nessun valore.</p>
+      <p class="ui-hint warn">{tr('editor.value.sensors.warnNone')}</p>
     {:else if withAgg && target.sensors.length === 1}
-      <p class="ui-hint">Con più sensori si vede un numero solo: la loro somma, la media o il massimo{item && !line ? '. Oppure tutti, uno per uno, in fila' : ''}.</p>
+      <p class="ui-hint">{item && !line ? tr('editor.value.sensors.hintManyEach') : tr('editor.value.sensors.hintMany')}</p>
     {/if}
   </Section>
 
   {#if item && kind !== 'line'}
     {#if kind === 'listrow' || total}
-      <Section title="Usato / totale">
-        <Field label="Mostra come «usato / totale»">
+      <Section title={tr('editor.value.total.section')}>
+        <Field label={tr('editor.value.total.show')}>
           <select class="ui-input" value={total} onchange={(e) => setTotal(e.currentTarget.value)}>
-            <option value="">No, solo il valore</option>
-            <option value="of">Sì: il totale lo dà un altro sensore</option>
-            <option value="free">Sì: totale = valore + parte libera</option>
+            <option value="">{tr('editor.value.total.no')}</option>
+            <option value="of">{tr('editor.value.total.of')}</option>
+            <option value="free">{tr('editor.value.total.free')}</option>
           </select>
         </Field>
         {#if total && listed}
-          <p class="ui-hint warn">▲ Con i valori uno per uno il totale non si vede: scegli un'altra operazione, oppure togli il totale.</p>
+          <p class="ui-hint warn">{tr('editor.value.total.warnEach')}</p>
         {/if}
         {#if total}
           <SensorList
             ids={item[total] ? [item[total]!] : []}
             max={1}
-            label={total === 'of' ? 'totale' : 'parte libera'}
-            empty={total === 'of' ? 'Scegli il sensore del totale' : 'Scegli il sensore della parte libera'}
+            label={total === 'of' ? tr('editor.value.total.ofLabel') : tr('editor.value.total.freeLabel')}
+            empty={total === 'of' ? tr('editor.value.total.ofEmpty') : tr('editor.value.total.freeEmpty')}
             onchange={(ids) => (item[total] = ids[0] ?? '')}
           />
         {/if}
@@ -199,52 +200,52 @@
   {/if}
 
   {#if scaled}
-    <Section title="Fondo scala">
+    <Section title={tr('editor.value.scale.section')}>
       <div class="scale">
         <input
           class="ui-input"
           type="number"
           value={scaled.max ?? ''}
-          placeholder={autoMax !== null ? `Automatico (${autoMax})` : 'Automatico'}
-          aria-label="Fondo scala"
+          placeholder={autoMax !== null ? tr('editor.value.scale.autoWith', { max: autoMax }) : tr('editor.value.scale.auto')}
+          aria-label={tr('editor.value.scale.section')}
           oninput={(e) => setMax(e.currentTarget.value)}
         />
         {#if unit}<span class="unit">{unit}</span>{/if}
       </div>
       <p class="ui-hint">
         {#if line}
-          Il valore che porta la linea in cima alla sua striscia. Vuoto: lo decide il tipo di sensore.
+          {tr('editor.value.scale.hintLine')}
         {:else}
-          Il valore che riempie {widget?.type === 'gauge' ? "tutto l'arco" : withBar ? 'tutta la barra' : 'una barra intera'}. Vuoto: lo decide il tipo di sensore.
+          {widget?.type === 'gauge' ? tr('editor.value.scale.hintGauge') : withBar ? tr('editor.value.scale.hintBar') : tr('editor.value.scale.hintBars')}
         {/if}
       </p>
       {#if line && scaled.max === undefined && autoMax === null && raw.type}
-        <p class="ui-hint warn">▲ Questo tipo di sensore non ha un fondo scala suo: senza, la linea si adatta ai valori che ha (il riferimento accanto al grafico dice quanto).</p>
+        <p class="ui-hint warn">{tr('editor.value.scale.warnNone')}</p>
       {/if}
       {#if withBar}
-        <Check checked={widget?.bar === true} onchange={setBar}>Barra di riempimento sotto il numero</Check>
+        <Check checked={widget?.bar === true} onchange={setBar}>{tr('editor.value.scale.bar')}</Check>
       {/if}
     </Section>
   {/if}
 
   {#if line && item}
-    <Section title="Colore della linea">
+    <Section title={tr('editor.value.lineColour.section')}>
       <Swatches
         value={item.color}
         onpick={(color) => validColor(color) && (item.color = color.toLowerCase())}
         onclear={() => delete item.color}
-        clearLabel="Il colore del suo posto tra le linee"
+        clearLabel={tr('editor.value.lineColour.clear')}
       />
     </Section>
   {/if}
 
-  <Section title="Colore in base al valore">
+  <Section title={tr('editor.value.colour.section')}>
     <Thresholds w={target} {scaleMax} {unit} row={!!item} rest={line ? ownColor : undefined} now={raw.value} />
     {#if listed}
-      <p class="ui-hint">Con i valori uno per uno il colore lo decide il più alto.</p>
+      <p class="ui-hint">{tr('editor.value.colour.hintEach')}</p>
     {/if}
     {#if withBar && widget?.thresholds?.length && !widget.bar && !widget.colorValue}
-      <p class="ui-hint warn">▲ In questo widget il colore si vede sulla barra o sul numero: attiva la barra qui sopra, oppure «Colora anche il numero».</p>
+      <p class="ui-hint warn">{tr('editor.value.colour.warnHidden')}</p>
     {/if}
   </Section>
 </Dialog>

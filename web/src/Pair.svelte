@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { pair } from './lib/live.svelte';
+  import { tr } from './lib/i18n';
+  import Rich from './lib/Rich.svelte';
 
   // Chiamata quando il PC ha accettato il codice: il tocco su "Abbina" vale anche come "Avvia".
   let { onpaired }: { onpaired: () => void } = $props();
@@ -38,11 +40,8 @@
 <div class="pair">
   <form class="box" onsubmit={submit}>
     <div class="brand">SideDeck</div>
-    <h1>Abbina questo dispositivo</h1>
-    <p>
-      Sul PC apri l'editor di SideDeck, poi <b>Impostazioni</b> e <b>Abbina un dispositivo</b>: comparirà un codice
-      di 6 cifre. Scrivilo qui sotto.
-    </p>
+    <h1>{tr('app.pair.title')}</h1>
+    <p><Rich key="app.pair.howTo" /></p>
 
     <!-- svelte-ignore a11y_autofocus -->
     <input
@@ -55,7 +54,7 @@
       autocomplete="one-time-code"
       enterkeyhint="done"
       placeholder="······"
-      aria-label="Codice di abbinamento"
+      aria-label={tr('app.pair.codeLabel')}
       aria-invalid={error !== null}
       value={code}
       oninput={typed}
@@ -63,11 +62,11 @@
       autofocus
     />
 
-    <button class="go" type="submit" disabled={!ready || busy}>{busy ? 'Controllo…' : 'Abbina'}</button>
+    <button class="go" type="submit" disabled={!ready || busy}>{busy ? tr('app.pair.checking') : tr('app.pair.submit')}</button>
 
     <div class="msg" role="alert">{error ?? ''}</div>
 
-    <p class="foot">Va fatto una volta sola: poi questo dispositivo entra da solo.</p>
+    <p class="foot">{tr('app.pair.once')}</p>
   </form>
 </div>
 
@@ -116,7 +115,7 @@
     font-size: 15px;
     line-height: 1.5;
   }
-  p b {
+  p :global(b) {
     color: var(--ink);
     font-weight: 600;
   }

@@ -6,6 +6,8 @@
   import Dialog from './ui/Dialog.svelte';
   import Glyph from './ui/Glyph.svelte';
   import Section from './ui/Section.svelte';
+  import { tr } from '../lib/i18n';
+  import Rich from '../lib/Rich.svelte';
 
   let { onclose, say }: { onclose: () => void; say: (text: string) => void } = $props();
 
@@ -100,45 +102,42 @@
   });
 </script>
 
-<Dialog title="Abbina un dispositivo" onclose={close} width={760} footer={false}>
+<Dialog title={tr('editor.pair.title')} onclose={close} width={760} footer={false}>
   {#if !st || !ready}
-    <div class="wait">{failed ? 'Il servizio non risponde.' : 'Preparo il codice…'}</div>
+    <div class="wait">{failed ? tr('editor.pair.noAnswer') : tr('editor.pair.preparing')}</div>
   {:else}
     <div class="stack">
       {#if !st.lan}
-        <div class="ui-alert warn">
-          ▲ La rete locale è chiusa: chiudi questa finestra e accendi <b>Accesso dalla rete locale</b> nelle Impostazioni, altrimenti
-          tablet e telefoni non raggiungono questo PC.
-        </div>
+        <div class="ui-alert warn">▲ <Rich key="editor.pair.lanClosed" /></div>
       {:else if !st.addresses.length}
-        <div class="ui-alert warn">▲ Questo PC non risulta collegato a una rete locale.</div>
+        <div class="ui-alert warn">▲ {tr('editor.pair.noNetwork')}</div>
       {/if}
 
       <div class="offer">
         {#if joined}
           <div class="done">
             <Glyph name="done" size={44} stroke={2.2} />
-            <div class="big">«{joined}» è abbinato</div>
-            <p>Da adesso entra da solo, senza codice.</p>
-            <Button onclick={newCode}>Abbina un altro dispositivo</Button>
+            <div class="big">{tr('editor.pair.joined', { name: joined })}</div>
+            <p>{tr('editor.pair.joinedHint')}</p>
+            <Button onclick={newCode}>{tr('editor.pair.another')}</Button>
           </div>
         {:else if offer && left > 0}
           <div class="qr" aria-hidden={!qr}>
             {#if qr}
-              <svg viewBox="0 0 {qr.size} {qr.size}" shape-rendering="crispEdges" role="img" aria-label="Codice QR per abbinare un dispositivo">
+              <svg viewBox="0 0 {qr.size} {qr.size}" shape-rendering="crispEdges" role="img" aria-label={tr('editor.pair.qrLabel')}>
                 <rect width={qr.size} height={qr.size} fill="#fff" />
                 <path d={qr.d} fill="#000" />
               </svg>
             {/if}
           </div>
           <div class="how">
-            <div class="step"><span class="n">1</span><span>Inquadra il QR con la fotocamera del telefono o del tablet: si abbina da solo.</span></div>
+            <div class="step"><span class="n">1</span><span>{tr('editor.pair.step1')}</span></div>
             <div class="step">
               <span class="n">2</span>
               <span>
-                Oppure sul dispositivo apri
+                {tr('editor.pair.step2Before')}
                 {#if st.addresses.length > 1}
-                  <select class="ui-input small" bind:value={address} aria-label="Indirizzo di questo PC">
+                  <select class="ui-input small" bind:value={address} aria-label={tr('editor.pair.addressLabel')}>
                     {#each st.addresses as a (a)}
                       <option value={a}>http://{a}:{st.port}</option>
                     {/each}
@@ -146,25 +145,25 @@
                 {:else}
                   <b class="url">{base || '—'}</b>
                 {/if}
-                e scrivi questo codice:
+                {tr('editor.pair.step2After')}
               </span>
             </div>
-            <div class="code" aria-label="Codice di abbinamento {offer.code.split('').join(' ')}">
+            <div class="code" aria-label={tr('editor.pair.codeLabel', { code: offer.code.split('').join(' ') })}>
               <span>{offer.code.slice(0, 3)}</span><span>{offer.code.slice(3)}</span>
             </div>
-            <div class="life" class:soon={left <= 30}>Vale una volta sola · scade tra <b>{clock}</b></div>
+            <div class="life" class:soon={left <= 30}><Rich key="editor.pair.life" params={{ clock }} /></div>
           </div>
         {:else}
           <div class="done muted">
-            <div class="big">Codice scaduto</div>
-            <p>Un codice dura cinque minuti e vale per un solo dispositivo.</p>
-            <Button variant="primary" onclick={newCode}>Nuovo codice</Button>
+            <div class="big">{tr('editor.pair.expired')}</div>
+            <p>{tr('editor.pair.expiredHint')}</p>
+            <Button variant="primary" onclick={newCode}>{tr('editor.pair.newCode')}</Button>
           </div>
         {/if}
       </div>
     </div>
 
-    <Section title="Dispositivi abbinati">
+    <Section title={tr('editor.pair.devices')}>
       <DeviceList devices={st.devices} onstate={take} {say} />
     </Section>
   {/if}
@@ -255,11 +254,12 @@
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
-  .life b {
+  /* Il grassetto lo scrive Rich, un altro componente: per questo :global. */
+  .life :global(b) {
     color: var(--ink);
     font-weight: 600;
   }
-  .life.soon b {
+  .life.soon :global(b) {
     color: var(--warning);
   }
   .done {

@@ -1,33 +1,33 @@
 [
-  { "type": "gauge", "title": "Processore", "icon": "cpu",
+  { "type": "gauge", "title": "@recipe.processor", "icon": "cpu",
     "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Total$" } },
-  { "type": "value", "title": "RAM occupata", "icon": "memory", "bar": true,
+  { "type": "value", "title": "@recipe.ramUsed", "icon": "memory", "bar": true,
     "sensor": { "hw": "^Total Memory$", "type": "Load", "name": "^Memory$" } },
-  { "type": "list", "title": "Temperature", "icon": "temp",
+  { "type": "list", "title": "@recipe.temperatures", "icon": "temp",
     "items": [
-      { "label": "Processore", "sensor": { "hwType": "^Cpu$", "type": "Temperature", "name": "^(CPU Package|Core \\(Tctl/Tdie\\)|Core Max)$" } },
-      { "label": "Scheda video", "sensor": { "hwType": "^Gpu", "type": "Temperature", "name": "^GPU Core$" } },
-      { "label": "Disco", "sensor": { "hwType": "^Storage$", "type": "Temperature" } }
+      { "label": "@recipe.processor", "sensor": { "hwType": "^Cpu$", "type": "Temperature", "name": "^(CPU Package|Core \\(Tctl/Tdie\\)|Core Max)$" } },
+      { "label": "@recipe.graphicsCard", "sensor": { "hwType": "^Gpu", "type": "Temperature", "name": "^GPU Core$" } },
+      { "label": "@recipe.disk", "sensor": { "hwType": "^Storage$", "type": "Temperature" } }
     ] },
-  { "type": "chart", "title": "Processore", "icon": "chart",
+  { "type": "chart", "title": "@recipe.processor", "icon": "chart",
     "items": [
-      { "label": "Uso", "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Total$" } }
+      { "label": "@recipe.usage", "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Total$" } }
     ] },
-  { "type": "bars", "title": "Carico per thread", "icon": "bars",
+  { "type": "bars", "title": "@recipe.threadLoad", "icon": "bars",
     "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Core #\\d+" } },
-  { "type": "net", "title": "Rete", "icon": "network",
+  { "type": "net", "title": "@recipe.network", "icon": "network",
     "down": "/sidedeck/net/down", "up": "/sidedeck/net/up" },
   { "type": "clock" },
   { "type": "spotify" },
   { "type": "volume" },
-  { "type": "button", "title": "Play / Pausa", "icon": "playpause",
+  { "type": "button", "title": "@recipe.playPause", "icon": "playpause",
     "action": { "kind": "media", "key": "playPause" } },
   { "type": "fps", "title": "FPS", "icon": "game",
     "sensor": "/sidedeck/fps/now",
     "items": [
-      { "label": "Minimi", "sensor": "/sidedeck/fps/min" },
-      { "label": "Medi", "sensor": "/sidedeck/fps/avg" },
-      { "label": "Massimi", "sensor": "/sidedeck/fps/max" }
+      { "label": "@recipe.minimum", "sensor": "/sidedeck/fps/min" },
+      { "label": "@recipe.average", "sensor": "/sidedeck/fps/avg" },
+      { "label": "@recipe.maximum", "sensor": "/sidedeck/fps/max" }
     ] },
   { "type": "pager" }
 ]

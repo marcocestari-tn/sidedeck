@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import { live } from '../lib/live.svelte';
   import { indexOf, type Agg } from '../lib/layout';
   import { each, inline, read } from '../lib/rows';
@@ -17,8 +18,8 @@
     withAgg = false,
     withEach = false,
     onchange,
-    empty = 'Scegli un sensore',
-    label = 'sensore',
+    empty = tr('editor.sensors.choose'),
+    label = tr('editor.sensors.defaultLabel'),
   }: {
     /** Identificativi scelti, nell'ordine in cui stanno nel layout. */
     ids: string[];
@@ -37,10 +38,10 @@
   } = $props();
 
   const AGGS = $derived<{ key: Agg; label: string }[]>([
-    { key: 'sum', label: 'Somma' },
-    { key: 'avg', label: 'Media' },
-    { key: 'max', label: 'Massimo' },
-    ...(withEach ? [{ key: 'each' as const, label: 'Elenca (a | b)' }] : []),
+    { key: 'sum', label: tr('editor.sensors.agg.sum') },
+    { key: 'avg', label: tr('editor.sensors.agg.avg') },
+    { key: 'max', label: tr('editor.sensors.agg.max') },
+    ...(withEach ? [{ key: 'each' as const, label: tr('editor.sensors.agg.each') }] : []),
   ]);
 
   /** Operazione proposta quando i sensori diventano più di uno: dipende da cosa misurano. */
@@ -126,7 +127,7 @@
 <div class="slist">
   {#if chosen.length}
     <Rows
-      label="Sensori scelti: {label}"
+      label={tr('editor.sensors.chosen', { label })}
       onmove={(from, to) => {
         target = null;
         emit(moved(ids, from, to));
@@ -135,33 +136,33 @@
       {#each chosen as c, i (i)}
         <Row
           name={c.s ? c.s.name : c.id}
-          sub={c.s ? `${c.s.hw} · ${typeLabel(c.s.type)}` : 'Non presente su questo PC'}
+          sub={c.s ? `${c.s.hw} · ${typeLabel(c.s.type)}` : tr('editor.sensors.missing')}
           mono={!c.s}
           warn={!c.s}
           value={c.shown}
           active={target === i}
           onmain={() => openAt(i)}
-          mainTitle="Cambia sensore"
+          mainTitle={tr('editor.sensors.change')}
           onremove={() => remove(i)}
-          removeLabel="Togli {c.s ? c.s.name : c.id}"
-          action={{ icon: 'swap', label: 'Cambia sensore', onclick: () => openAt(i) }}
+          removeLabel={tr('editor.sensors.remove', { name: c.s ? c.s.name : c.id })}
+          action={{ icon: 'swap', label: tr('editor.sensors.change'), onclick: () => openAt(i) }}
         />
       {/each}
     </Rows>
   {/if}
 
   {#if chosen.length < max}
-    <Button variant="dashed" icon="plus" wide expanded={target === -1} onclick={() => openAt(-1)}>{chosen.length ? 'Aggiungi sensore' : empty}</Button>
+    <Button variant="dashed" icon="plus" wide expanded={target === -1} onclick={() => openAt(-1)}>{chosen.length ? tr('editor.sensors.add') : empty}</Button>
   {/if}
 
   {#if target !== null}
     <div class="panel">
       <div class="phead">
-        <input bind:this={searchEl} bind:value={query} class="search" type="search" placeholder="Cerca: temperatura, gpu, ventola…" aria-label="Cerca un sensore" />
-        <button class="done" onclick={() => (target = null)}>Chiudi</button>
+        <input bind:this={searchEl} bind:value={query} class="search" type="search" placeholder={tr('editor.sensors.searchPlaceholder')} aria-label={tr('editor.sensors.searchLabel')} />
+        <button class="done" onclick={() => (target = null)}>{tr('common.close')}</button>
       </div>
       {#if target === -1 && ids.length > 0 && kind}
-        <div class="rule">Solo sensori dello stesso tipo: {typeLabel(kind)}</div>
+        <div class="rule">{tr('editor.sensors.sameKind', { type: typeLabel(kind) })}</div>
       {/if}
       <div class="list">
         {#each groups as [hw, items] (hw)}
@@ -175,7 +176,7 @@
             </button>
           {/each}
         {:else}
-          <div class="none">Nessun sensore corrisponde.</div>
+          <div class="none">{tr('editor.sensors.none')}</div>
         {/each}
       </div>
     </div>
@@ -184,7 +185,7 @@
   {#if withAgg && ids.length > 1}
     <div class="op">
       <label>
-        <span>Operazione</span>
+        <span>{tr('editor.sensors.operation')}</span>
         <select class="ui-input small" value={agg ?? 'sum'} onchange={(e) => onchange(ids, e.currentTarget.value as Agg)}>
           {#each AGGS as a (a.key)}
             <option value={a.key}>{a.label}</option>

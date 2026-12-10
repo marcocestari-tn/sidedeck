@@ -108,7 +108,7 @@ public sealed class DeviceStore
             if (_offer is null || _offer.Expires <= DateTime.UtcNow)
             {
                 _offer = null;
-                return (null, null, "Codice scaduto: generane uno nuovo dal PC.");
+                return (null, null, Texts.T("service.pair.expired"));
             }
             // Si confrontano sempre entrambi, in tempo costante: da fuori non si capisce quale dei due era vicino.
             var ok = Same(secret, _offer.Code) | Same(secret, _offer.Token);
@@ -117,12 +117,12 @@ public sealed class DeviceStore
                 if (++_wrong >= MaxWrongTries)
                 {
                     _offer = null;
-                    return (null, null, "Troppi tentativi sbagliati: genera un nuovo codice dal PC.");
+                    return (null, null, Texts.T("service.pair.tooManyTries"));
                 }
-                return (null, null, "Codice non valido.");
+                return (null, null, Texts.T("service.pair.invalid"));
             }
             _offer = null; // vale una volta sola
-            if (_devices.Count >= MaxDevices) return (null, null, "Troppi dispositivi abbinati: rimuovine qualcuno dal PC.");
+            if (_devices.Count >= MaxDevices) return (null, null, Texts.T("service.pair.tooManyDevices"));
 
             token = Base64Url(RandomNumberGenerator.GetBytes(32));
             var now = DateTime.UtcNow;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { live, track, series, samplesFor, sampleCount } from '../lib/live.svelte';
+  import { tr } from '../lib/i18n';
   import { DEFAULT_MINUTES, indexOf, type WidgetDef } from '../lib/layout';
   import { rate } from '../lib/format';
   import { drawChart } from '../lib/chart';
@@ -21,7 +22,7 @@
   const downShown = $derived(show(downNow));
   const upShown = $derived(show(upNow));
   const scaleShown = $derived(rate(scale));
-  const title = $derived(w.title ?? 'Rete');
+  const title = $derived(w.title ?? tr('widget.net.title'));
 
   /** Quanti campioni stanno nel grafico: i minuti scelti, alla cadenza con cui il PC legge i sensori. */
   const span = $derived(samplesFor(w.minutes ?? DEFAULT_MINUTES));
@@ -61,14 +62,14 @@
       <Title {w} text={title} extra={live.netPrimary ?? undefined} />
       <div class="legend">
         <!-- La freccia dice quale serie è anche senza il colore; la parola sparisce solo nelle card strette. -->
-        <div class="item" title="Download">
+        <div class="item" title={tr('widget.net.download')}>
           <svg class="arrow s1" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v8M2.5 6.2 6 9.7l3.5-3.5" /></svg>
-          <span class="lbl">Download</span>
+          <span class="lbl">{tr('widget.net.download')}</span>
           <span class="val">{downShown.text}<span class="unit">{downShown.unit}</span></span>
         </div>
-        <div class="item" title="Upload">
+        <div class="item" title={tr('widget.net.upload')}>
           <svg class="arrow s2" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5v-8M2.5 5.8 6 2.3l3.5 3.5" /></svg>
-          <span class="lbl">Upload</span>
+          <span class="lbl">{tr('widget.net.upload')}</span>
           <span class="val">{upShown.text}<span class="unit">{upShown.unit}</span></span>
         </div>
       </div>

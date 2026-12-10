@@ -1,5 +1,6 @@
 <script lang="ts">
   import { live } from '../lib/live.svelte';
+  import { tr } from '../lib/i18n';
   import type { WidgetDef } from '../lib/layout';
   import { fmt, naturalMax } from '../lib/format';
   import { read, rowsFor } from '../lib/rows';
@@ -30,7 +31,7 @@
     <div class="value" class:missing={r.value === null}>
       <span class="num" style:color={w.colorValue ? custom : null}>{shown.text}</span>{#if shown.unit}<span class="unit">{shown.unit}</span>{/if}
       {#if !r.found && live.status === 'live'}
-        <span class="note">non disponibile</span>
+        <span class="note">{tr('widget.unavailable')}</span>
       {/if}
     </div>
     {#if fill !== null}

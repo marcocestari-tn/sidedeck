@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tr } from '../lib/i18n';
   import { live, maxMinutes } from '../lib/live.svelte';
   import { DEFAULT_AGG, DEFAULT_MINUTES, MAX_LINES, indexOf, type Agg, type Layout, type ListItem, type WidgetDef } from '../lib/layout';
   import { fmt, rawText, rawUnit, typeLabel } from '../lib/format';
@@ -86,8 +87,8 @@
   const details = $derived(info?.items === 'details');
   /** Le righe del widget sono le linee del suo grafico. */
   const lines = $derived(info?.items === 'lines');
-  /** Come si chiama una riga di questo widget. */
-  const rowWord = $derived(details ? 'dettaglio' : lines ? 'linea' : 'valore');
+  /** Il testo del pulsante che aggiunge una riga: dice come si chiama una riga di questo widget. */
+  const addRow = $derived(details ? tr('editor.inspector.items.addDetail') : lines ? tr('editor.inspector.items.addLine') : tr('editor.inspector.items.addValue'));
 
   // Righe (dettagli dell'indicatore, righe dell'elenco): nel pannello c'è il riassunto, la modifica è in una finestra.
   /** Posizione della riga aperta nella finestra di modifica. */
@@ -109,19 +110,24 @@
     if (editing !== null && !selected?.items?.[editing]) editing = null;
   });
 
-  const AGG_LABEL: Record<Agg, string> = { sum: 'somma', avg: 'media', max: 'massimo', each: 'uno per uno' };
+  const AGG_LABEL: Record<Agg, string> = {
+    sum: tr('editor.inspector.agg.sum'),
+    avg: tr('editor.inspector.agg.avg'),
+    max: tr('editor.inspector.agg.max'),
+    each: tr('editor.inspector.agg.each'),
+  };
 
   /** Una riga di testo che dice cosa c'è nella riga: i sensori, l'operazione, il totale. */
   function summary(item: ListItem): string {
     const ids = item.sensors ?? [];
     let text: string;
-    if (!ids.length) text = 'Nessun sensore';
+    if (!ids.length) text = tr('editor.inspector.summary.noSensor');
     else if (ids.length === 1) {
       const s = live.sensors[indexOf(ids[0], live.sensors)];
-      text = s ? `${s.name} · ${s.hw}` : 'Sensore non presente su questo PC';
-    } else text = `${ids.length} sensori · ${AGG_LABEL[item.agg ?? DEFAULT_AGG]}`;
-    if (item.of !== undefined || item.free !== undefined) text += ' · usato / totale';
-    if (lines && item.max !== undefined) text += ` · fondo scala ${rawText(item.max)}`;
+      text = s ? `${s.name} · ${s.hw}` : tr('editor.inspector.summary.missing');
+    } else text = tr('editor.inspector.summary.many', { count: ids.length, agg: AGG_LABEL[item.agg ?? DEFAULT_AGG] });
+    if (item.of !== undefined || item.free !== undefined) text += ` · ${tr('editor.inspector.summary.usedTotal')}`;
+    if (lines && item.max !== undefined) text += ` · ${tr('editor.inspector.summary.scale', { value: rawText(item.max) })}`;
     return text;
   }
 
@@ -134,16 +140,16 @@
     // Per le barre il numero è quello della più alta, come il «picco» sulla card.
     const now = read(ids, bars ? 'max' : selected.agg, live.sensors, live.values);
     const options: string[] = [];
-    if (selected.max !== undefined) options.push(`fondo scala ${rawText(selected.max)}${scaleUnit ? ` ${scaleUnit}` : ''}`);
-    if (selected.bar) options.push('barra sotto il numero');
-    if (selected.colorValue) options.push('numero colorato');
+    if (selected.max !== undefined) options.push(tr('editor.inspector.value.optionScale', { value: `${rawText(selected.max)}${scaleUnit ? ` ${scaleUnit}` : ''}` }));
+    if (selected.bar) options.push(tr('editor.inspector.value.optionBar'));
+    if (selected.colorValue) options.push(tr('editor.inspector.value.optionColour'));
     return {
-      name: !ids.length ? 'Nessun sensore' : ids.length > 1 ? `${ids.length} sensori` : (first?.name ?? ids[0]),
+      name: !ids.length ? tr('editor.inspector.value.noSensor') : ids.length > 1 ? tr('editor.inspector.value.sensors', { count: ids.length }) : (first?.name ?? ids[0]),
       sub: !ids.length
-        ? 'Sul widget non si vede nessun valore'
+        ? tr('editor.inspector.value.nothingShown')
         : ids.length > 1
-          ? bars ? 'Una barra ciascuno · a destra il picco' : `Operazione: ${AGG_LABEL[selected.agg ?? DEFAULT_AGG]}`
-          : first ? `${first.hw} · ${typeLabel(first.type)}` : 'Non presente su questo PC',
+          ? bars ? tr('editor.inspector.value.barsEach') : tr('editor.inspector.value.operation', { agg: AGG_LABEL[selected.agg ?? DEFAULT_AGG] })
+          : first ? `${first.hw} · ${typeLabel(first.type)}` : tr('editor.inspector.value.missing'),
       missingSensor: ids.length === 1 && !first,
       value: ids.length ? fmt(now.value, now.type) : null,
       dim: now.value === null,
@@ -164,7 +170,7 @@
 
   function addItem() {
     if (!selected) return;
-    selected.items = [...(selected.items ?? []), { label: details ? 'Nuovo dettaglio' : lines ? 'Nuova linea' : 'Nuovo valore', sensors: [] }];
+    selected.items = [...(selected.items ?? []), { label: details ? tr('editor.inspector.items.newDetail') : lines ? tr('editor.inspector.items.newLine') : tr('editor.inspector.items.newValue'), sensors: [] }];
     // Una riga nuova è vuota: si apre subito la finestra per darle un nome e un sensore.
     editing = selected.items.length - 1;
   }
@@ -188,19 +194,19 @@
   {#if selected && info}
     <div class="head">
       <h2>{info.label}</h2>
-      <IconButton icon="x" label="Chiudi" title="Chiudi (Esc)" onclick={() => (selectedId = null)} />
+      <IconButton icon="x" label={tr('common.close')} title={tr('editor.inspector.closeTitle')} onclick={() => (selectedId = null)} />
     </div>
 
     <div class="scroll">
       {#if parked}
         <Section>
-          <p class="ui-hint">È nell'appoggio ({selected.w} × {selected.h} blocchi): lì lo ridimensioni con le maniglie. Sulla dashboard non si vede finché non lo piazzi (anche trascinandolo sulla griglia).</p>
-          <Button variant="primary" icon="place" wide onclick={() => placeNow(selected.id)}>Piazza nel primo spazio libero</Button>
+          <p class="ui-hint">{tr('editor.inspector.parked.hint', { w: selected.w, h: selected.h })}</p>
+          <Button variant="primary" icon="place" wide onclick={() => placeNow(selected.id)}>{tr('editor.inspector.parked.place')}</Button>
         </Section>
       {/if}
 
       {#if !info.untitled}
-        <Section title="Titolo, sottotitolo e icona">
+        <Section title={tr('editor.inspector.heading.section')}>
           {#key selected.id}
             <IconPicker
               value={selected.icon}
@@ -209,7 +215,7 @@
                 else delete selected.icon;
               }}
             >
-              <input class="ui-input" type="text" bind:value={selected.title} placeholder="Senza titolo" aria-label="Titolo" />
+              <input class="ui-input" type="text" bind:value={selected.title} placeholder={tr('editor.inspector.heading.titlePlaceholder')} aria-label={tr('editor.inspector.heading.title')} />
             </IconPicker>
             <input
               class="ui-input"
@@ -219,8 +225,8 @@
                 if (e.currentTarget.value) selected.subtitle = e.currentTarget.value;
                 else delete selected.subtitle;
               }}
-              placeholder="Sottotitolo (facoltativo)"
-              aria-label="Sottotitolo"
+              placeholder={tr('editor.inspector.heading.subtitlePlaceholder')}
+              aria-label={tr('editor.inspector.heading.subtitle')}
             />
           {/key}
         </Section>
@@ -232,45 +238,44 @@
 
       {#if info.target}
         {@const peer = peers.list.find((p) => p.key === selected.device)}
-        <Section title="Dispositivo da comandare">
-          <select class="ui-input" aria-label="Dispositivo da comandare" value={selected.device ?? ''} onchange={(e) => aim(e.currentTarget.value)}>
-            {#if !selected.device}<option value="" disabled>Scegli il dispositivo</option>{/if}
-            {#if selected.device && !peer}<option value={selected.device} disabled>{selected.device === peers.self ? 'Questo dispositivo' : 'Dispositivo rimosso'}</option>{/if}
+        <Section title={tr('editor.inspector.target.section')}>
+          <select class="ui-input" aria-label={tr('editor.inspector.target.section')} value={selected.device ?? ''} onchange={(e) => aim(e.currentTarget.value)}>
+            {#if !selected.device}<option value="" disabled>{tr('editor.inspector.target.choose')}</option>{/if}
+            {#if selected.device && !peer}<option value={selected.device} disabled>{selected.device === peers.self ? tr('editor.inspector.target.thisDevice') : tr('editor.inspector.target.removed')}</option>{/if}
             {#each peers.list as p (p.key)}<option value={p.key}>{p.name}</option>{/each}
           </select>
-          <input class="ui-input" type="text" bind:value={selected.title} placeholder="Nome sul widget" aria-label="Nome sul widget" />
+          <input class="ui-input" type="text" bind:value={selected.title} placeholder={tr('editor.inspector.target.name')} aria-label={tr('editor.inspector.target.name')} />
           <p class="ui-hint">
-            I due tasti fanno passare quel dispositivo alla pagina prima o a quella dopo; dopo l'ultima si torna alla prima. Il nome è quello che si legge sul widget: nasce uguale a quello del dispositivo.
+            {tr('editor.inspector.target.hint')}
           </p>
           {#if !selected.device}
-            <p class="ui-hint warn">▲ Finché non scegli un dispositivo i tasti non fanno niente.</p>
+            <p class="ui-hint warn">{tr('editor.inspector.target.warnNone')}</p>
           {:else if peer && (peer.pages?.length ?? 0) < 2}
-            <p class="ui-hint warn">▲ Quel dispositivo ha una pagina sola: non c'è niente da sfogliare.</p>
+            <p class="ui-hint warn">{tr('editor.inspector.target.warnOnePage')}</p>
           {/if}
         </Section>
       {/if}
 
       {#if actionRow}
-        <Section title="Azione">
+        <Section title={tr('editor.inspector.action.section')}>
           <Rows>
             <Row
               name={actionRow.name}
               sub={actionRow.sub}
               warn={actionRow.warn}
               onmain={() => (actionOpen = true)}
-              mainTitle="Modifica"
-              action={{ icon: 'pencil', label: "Modifica l'azione", onclick: () => (actionOpen = true) }}
+              mainTitle={tr('common.edit')}
+              action={{ icon: 'pencil', label: tr('editor.inspector.action.edit'), onclick: () => (actionOpen = true) }}
             />
           </Rows>
           {#if selected.action && selected.action.kind !== 'page'}
             <!-- Cambiare pagina a un altro dispositivo lo fa il servizio: il programma di supporto non serve. -->
             {#if !helper && selected.action.kind !== 'show'}
               <p class="ui-hint warn">
-                Il programma di SideDeck che esegue sul PC le azioni dei pulsanti non è in esecuzione: toccando il pulsante non succede niente.
-                Parte da solo quando accedi a Windows.
+                {tr('editor.inspector.action.helperOff')}
               </p>
             {:else if pressNote}
-              <p class="ui-hint warn">L'ultima volta che è stato toccato non ha funzionato. {pressNote}</p>
+              <p class="ui-hint warn">{tr('editor.inspector.action.lastFailed', { note: pressNote })}</p>
             {/if}
           {/if}
         </Section>
@@ -294,31 +299,31 @@
               dim={valueRow.dim}
               bands={sorted(selected.thresholds)}
               onmain={() => (valueOpen = true)}
-              mainTitle="Modifica"
-              action={{ icon: 'pencil', label: `Modifica: ${info.value}`, onclick: () => (valueOpen = true) }}
+              mainTitle={tr('common.edit')}
+              action={{ icon: 'pencil', label: tr('editor.inspector.value.edit', { what: info.value ?? '' }), onclick: () => (valueOpen = true) }}
             />
           </Rows>
-          {#if valueRow.options}<p class="ui-hint">Con {valueRow.options}.</p>{/if}
+          {#if valueRow.options}<p class="ui-hint">{tr('editor.inspector.value.options', { options: valueRow.options })}</p>{/if}
         </Section>
       {/if}
 
       {#if selected.type === 'net'}
-        <Section title="Download">
+        <Section title={tr('editor.inspector.net.download')}>
           <SensorList
             ids={selected.down ? [selected.down] : []}
             max={1}
-            label="download"
+            label={tr('editor.inspector.net.downloadLabel')}
             onchange={(ids) => {
               if (ids[0]) selected.down = ids[0];
               else delete selected.down;
             }}
           />
         </Section>
-        <Section title="Upload">
+        <Section title={tr('editor.inspector.net.upload')}>
           <SensorList
             ids={selected.up ? [selected.up] : []}
             max={1}
-            label="upload"
+            label={tr('editor.inspector.net.uploadLabel')}
             onchange={(ids) => {
               if (ids[0]) selected.up = ids[0];
               else delete selected.up;
@@ -328,16 +333,16 @@
       {/if}
 
       {#if selected.type === 'list'}
-        <Section title="Disposizione">
+        <Section title={tr('editor.inspector.list.section')}>
           <Check
             checked={!!selected.cells}
-            title="Etichetta sopra e numero sotto, due per riga, come i dettagli sotto un indicatore"
+            title={tr('editor.inspector.list.cellsTitle')}
             onchange={(on) => {
               if (on) selected.cells = true;
               else delete selected.cells;
             }}
           >
-            Affianca i valori in una griglia
+            {tr('editor.inspector.list.cells')}
           </Check>
         </Section>
       {/if}
@@ -345,40 +350,40 @@
       {#if info.items}
         <!-- Di ogni riga qui c'è il riassunto, con tutto quello che il file contiene: etichetta, sensori, operazione,
              totale, colori e valore di adesso. Si modifica con la matita, in una finestra. -->
-        <Section title={details ? 'Dettagli sotto il valore' : lines ? 'Linee' : 'Valori'}>
+        <Section title={details ? tr('editor.inspector.items.details') : lines ? tr('editor.inspector.items.lines') : tr('editor.inspector.items.values')}>
           {#if selected.items?.length}
             <Rows onmove={(from, to) => (selected.items = moved(selected.items!, from, to))}>
               {#each selected.items as item, i (i)}
                 {@const r = itemRows[i]}
                 <Row
-                  name={item.label || 'Senza etichetta'}
+                  name={item.label || tr('editor.inspector.items.noLabel')}
                   sub={summary(item)}
                   warn={!item.sensors?.length}
                   value={r ? inline(r.parts) : null}
                   color={lines ? null : r?.color}
                   dim={r?.missing}
                   bands={lines && !sorted(item.thresholds).length ? [{ color: lineColor(item.color, i) }] : sorted(item.thresholds)}
-                  bandsTitle={lines && !sorted(item.thresholds).length ? 'Colore della linea' : undefined}
+                  bandsTitle={lines && !sorted(item.thresholds).length ? tr('editor.inspector.items.lineColour') : undefined}
                   onmain={() => (editing = i)}
-                  mainTitle="Modifica"
+                  mainTitle={tr('common.edit')}
                   onremove={() => removeItem(i)}
-                  removeLabel="Togli {item.label}"
-                  action={{ icon: 'pencil', label: `Modifica ${item.label}`, onclick: () => (editing = i) }}
+                  removeLabel={tr('editor.inspector.items.remove', { label: item.label })}
+                  action={{ icon: 'pencil', label: tr('editor.inspector.items.edit', { label: item.label }), onclick: () => (editing = i) }}
                 />
               {/each}
             </Rows>
           {/if}
           {#if !lines || (selected.items?.length ?? 0) < MAX_LINES}
-            <Button variant="dashed" icon="plus" wide onclick={addItem}>Aggiungi {rowWord}</Button>
+            <Button variant="dashed" icon="plus" wide onclick={addItem}>{addRow}</Button>
           {/if}
           {#if lines}
-            <p class="ui-hint">Fino a {MAX_LINES} linee. Ognuna ha la sua striscia, una sotto l'altra, con il suo colore e il suo fondo scala.</p>
+            <p class="ui-hint">{tr('editor.inspector.items.linesHint', { max: MAX_LINES })}</p>
           {/if}
         </Section>
       {/if}
 
       {#if info.span}
-        <Section title="Periodo">
+        <Section title={tr('editor.inspector.span.section')}>
           <div class="minutes">
             <input
               class="ui-input"
@@ -387,12 +392,12 @@
               max={maxMinutes()}
               value={selected.minutes ?? ''}
               placeholder={String(DEFAULT_MINUTES)}
-              aria-label="Minuti nel grafico"
+              aria-label={tr('editor.inspector.span.label')}
               oninput={(e) => setMinutes(e.currentTarget.value)}
             />
-            <span>minuti</span>
+            <span>{tr('editor.inspector.span.unit')}</span>
           </div>
-          <p class="ui-hint">Quanto tempo sta nel grafico, da 1 a {maxMinutes()} minuti: il PC tiene in memoria gli ultimi {maxMinutes()}, e ripartono da zero quando SideDeck si riavvia.</p>
+          <p class="ui-hint">{tr('editor.inspector.span.hint', { max: maxMinutes() })}</p>
         </Section>
       {/if}
     </div>
@@ -402,7 +407,7 @@
       <ValueDialog
         target={selected.items[at]}
         kind={details ? 'detail' : lines ? 'line' : 'listrow'}
-        title={details ? 'Dettaglio sotto il valore' : lines ? 'Linea del grafico' : "Valore dell'elenco"}
+        title={details ? tr('editor.inspector.items.detailTitle') : lines ? tr('editor.inspector.items.lineTitle') : tr('editor.inspector.items.valueTitle')}
         onclose={() => (editing = null)}
         onremove={() => removeItem(at)}
         place={at}
@@ -417,19 +422,19 @@
 
     <!-- Le azioni sul widget stanno in fondo, sempre in vista anche quando il pannello scorre. -->
     <div class="foot">
-      <Button icon="copy" title="Duplica (Ctrl+D)" onclick={() => duplicateWidget(selected.id)}>Duplica</Button>
+      <Button icon="copy" title={tr('editor.inspector.duplicateTitle')} onclick={() => duplicateWidget(selected.id)}>{tr('editor.inspector.duplicate')}</Button>
       <!-- Un widget eliminato non si recupera (per toglierlo solo dal tablet c'è l'appoggio): chiede conferma. -->
       {#key selected.id}
-        <Button variant="danger" icon="trash" confirm="Conferma" onclick={() => removeWidget(selected.id)}>Elimina</Button>
+        <Button variant="danger" icon="trash" confirm={tr('common.confirm')} onclick={() => removeWidget(selected.id)}>{tr('common.delete')}</Button>
       {/key}
     </div>
   {:else}
     <div class="scroll">
-      <Section title="Dashboard">
-        <Button icon="gear" wide onclick={onsettings}>Personalizza dashboard</Button>
-        <p class="ui-hint">{doc.name ? `«${doc.name}»` : 'Senza nome'} · griglia {doc.grid.cols} × {doc.grid.rows}{doc.pages.length > 1 ? ` · ${doc.pages.length} pagine` : ''}</p>
+      <Section title={tr('editor.inspector.dashboard.section')}>
+        <Button icon="gear" wide onclick={onsettings}>{tr('editor.inspector.dashboard.customise')}</Button>
+        <p class="ui-hint">{doc.name ? tr('editor.inspector.dashboard.named', { name: doc.name }) : tr('editor.inspector.dashboard.unnamed')} · {tr('editor.inspector.dashboard.grid', { cols: doc.grid.cols, rows: doc.grid.rows })}{doc.pages.length > 1 ? ` · ${tr('editor.inspector.dashboard.pages', { count: doc.pages.length })}` : ''}</p>
       </Section>
-      <Section title="Aggiungi un widget">
+      <Section title={tr('editor.inspector.gallery.section')}>
         <div class="gallery">
           {#each gallery as g (g.info.type)}
             <button class="tile" class:widetile={g.info.size[0] >= 6} onpointerdown={(e) => ongrabnew(e, g.w)} title={g.info.hint}>
@@ -438,7 +443,7 @@
             </button>
           {/each}
         </div>
-        <p class="ui-hint">Trascina un widget sulla griglia per piazzarlo subito, oppure fai clic: finisce nell'appoggio, dove lo personalizzi prima di piazzarlo.</p>
+        <p class="ui-hint">{tr('editor.inspector.gallery.hint')}</p>
       </Section>
     </div>
   {/if}
