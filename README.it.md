@@ -190,8 +190,7 @@ Hai trovato un problema? Vedi [SECURITY.md](SECURITY.md).
 - I sensori completi vogliono il driver PawnIO e un servizio che gira da amministratore (quello installato lo
   fa).
 - Gli FPS li misura PresentMon di Intel, che il servizio avvia. SideDeck mostra i fotogrammi al secondo e il
-  tempo tra un fotogramma e l'altro; la latenza dal clic all'immagine, che PresentMon sa misurare, non è ancora
-  mostrata.
+  tempo tra un fotogramma e l'altro, non la latenza dal clic all'immagine.
 - I tasti simulati non arrivano alle finestre aperte come amministratore.
 - Il guscio Android non parte da solo all'accensione del dispositivo, e al PC serve un indirizzo fisso sulla
   rete.

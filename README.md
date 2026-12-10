@@ -187,7 +187,7 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 - Windows only on the PC side; the setup is not code-signed.
 - Full sensors need the PawnIO driver and a service running as administrator (the installed service does).
 - FPS are measured by Intel's PresentMon, which the service runs. SideDeck shows frames per second and the
-  time between frames; the click-to-photon latency PresentMon can also measure is not shown yet.
+  time between frames, not the click-to-photon latency.
 - Simulated keys do not reach windows opened as administrator.
 - The Android shell does not start by itself when the device boots, and the PC needs a fixed address on the
   network.

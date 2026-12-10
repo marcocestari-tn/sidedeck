@@ -338,7 +338,7 @@ public sealed class SensorHub : IHostedService, IDisposable
             Compute = () => NicThroughput("Upload Speed"),
         });
 
-        // Fotogrammi al secondo del gioco in esecuzione, contati dagli eventi di Windows (vedi FpsMonitor).
+        // Fotogrammi al secondo del gioco in esecuzione, misurati da PresentMon (vedi FpsMonitor).
         void Fps(string id, Func<float?> value, string type = "Fps") => entries.Add(new Entry
         {
             Dto = new SensorDto($"/sidedeck/fps/{id}", Texts.T($"sensor.fps.{id}"), Texts.T("sensor.fps.hw"), "SideDeck", type),
