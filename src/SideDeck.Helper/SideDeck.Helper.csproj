@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Il programma di supporto: gira nella sessione di chi usa il PC, senza finestra, con i suoi permessi normali,
+       ed esegue le azioni dei pulsanti (tasti, apertura di programmi) che il servizio di sistema non deve fare.
+       Si pubblica nella stessa cartella del servizio, di cui condivide il runtime. Niente WinForms o WPF, che
+       porterebbero un altro runtime: finestre, tasti e icone sono chiamate dirette a Windows. Per il riproduttore
+       e per l'audio si usano due librerie (vedi sotto). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- La versione di Windows nel nome porta la libreria di Microsoft che descrive a .NET le interfacce di Windows:
+         NowPlaying.cs la usa per leggere e comandare il riproduttore (Windows.Media.Control). -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>..\SideDeck.Service\sidedeck.ico</ApplicationIcon>
+    <Product>SideDeck</Product>
+    <AssemblyTitle>SideDeck - azioni dei pulsanti</AssemblyTitle>
+    <Description>Esegue sul PC le azioni dei pulsanti della dashboard SideDeck</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SideDeck.Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- L'audio di Windows (uscita e microfoni predefiniti, muto): PcAudio.cs. La versione è fissata: le 3.x
+       vogliono .NET 9. -->
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,113 @@
+/* Stili comuni dell'editor per quello che non è un componente: i controlli nativi, i riquadri e i testi di aiuto.
+   Pulsanti, righe, sezioni e finestre sono componenti, in questa stessa cartella. */
+
+/* Campo di testo, numero o scelta. */
+.ui-input {
+  box-sizing: border-box;
+  --h: 36px;
+  --pad: 10px;
+  width: 100%;
+  min-width: 0;
+  height: var(--h);
+  padding: 0 var(--pad);
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #222;
+  color: var(--ink);
+  font: inherit;
+}
+/* Dentro una riga o una frase: più basso e largo quanto il suo contenuto. */
+.ui-input.small {
+  --h: 30px;
+  --pad: 6px;
+  width: auto;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+/* Casella a discesa: la freccia è nostra (10 × 6), con lo stesso spazio sopra, sotto e a destra. */
+select.ui-input {
+  --arrow-gap: calc(var(--h) / 2 - 4px);
+  appearance: none;
+  padding-right: calc(var(--arrow-gap) + 18px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%239c9c9c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--arrow-gap) center;
+  text-overflow: ellipsis;
+}
+.ui-input:focus-visible {
+  outline: 2px solid var(--series-1);
+  outline-offset: 1px;
+}
+
+/* Riquadro: il fondo e il bordo di righe, impostazioni ed elenchi di dati. */
+.ui-box {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #1c1c1c;
+}
+
+/* Riga di spiegazione, in piccolo. */
+.ui-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ui-hint.warn {
+  color: var(--warning);
+}
+.ui-hint.bad {
+  color: var(--ink);
+}
+.ui-hint b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ui-hint a {
+  color: inherit;
+}
+
+/* Avviso in evidenza: qualcosa non va (rosso) o serve attenzione (giallo). */
+.ui-alert {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--critical);
+  background: #222;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.ui-alert.warn {
+  border-color: rgba(251, 179, 21, 0.4);
+  background: rgba(251, 179, 21, 0.08);
+}
+
+/* Il riquadro di un widget che si sceglie e si trascina, nell'anteprima e nell'appoggio: un contorno al
+   passaggio, blu quando è scelto. Le maniglie per ridimensionarlo sono editor/Handles.svelte. */
+.ui-pick {
+  position: relative;
+  border-radius: 18px;
+  cursor: grab;
+  transition: box-shadow 0.12s;
+}
+.ui-pick:hover {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+.ui-pick.selected {
+  box-shadow:
+    inset 0 0 0 3px var(--series-1),
+    0 0 0 4px rgba(51, 140, 237, 0.2);
+}
+
+/* Il widget che segue il puntatore mentre lo si trascina fuori dalla griglia. */
+.ui-carry {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  pointer-events: none;
+  opacity: 0.92;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--series-1),
+    0 14px 34px rgba(0, 0, 0, 0.65);
+}

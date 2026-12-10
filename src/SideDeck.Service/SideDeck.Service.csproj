@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- Il progetto web accende di suo la raccolta della memoria "da server" (un'area per ogni core): per un
+         servizio che legge sensori una volta al secondo è solo memoria sprecata. Misurato: 87 MB -> 48 MB. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>sidedeck.ico</ApplicationIcon>
+    <Product>SideDeck</Product>
+    <AssemblyTitle>SideDeck</AssemblyTitle>
+    <Description>Dashboard dei sensori del PC per tablet e browser</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 0.9.5+ usa PawnIO al posto di WinRing0 -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Quello che servizio e programma di supporto devono leggere allo stesso modo (le azioni dei pulsanti). -->
+    <Compile Include="..\SideDeck.Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Layouts\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

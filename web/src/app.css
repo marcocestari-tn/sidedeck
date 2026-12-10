@@ -1,0 +1,210 @@
+/* Tema scuro: superfici, inchiostri e colori di serie/stato definiti per ruolo. */
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --surface-hi: #1e1e1e;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #2c2c2c;
+  --axis: #474747;
+  --track: #262626;
+  --border: rgba(255, 255, 255, 0.08);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  /* Terza e quarta linea di un grafico: con le prime due si distinguono a coppie anche per chi confonde rosso e verde. */
+  --series-3: #2bb5a0;
+  --series-4: #c860c8;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+}
+
+/* La pagina è un pannello fisso: niente scorrimento, niente rimbalzo, niente zoom. */
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+body {
+  background: radial-gradient(120% 90% at 50% 0%, #151515 0%, var(--page) 62%);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Ogni widget è una scheda che riempie i suoi blocchi di griglia.
+   Le dimensioni dei testi seguono la scheda (unità cq*); la riga in vmin
+   è il ripiego per i browser senza container query. */
+.card {
+  container-type: size;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(180deg, var(--surface-hi) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+/* Widget in allarme (soglia con lampeggio): contorno e fondo nel colore della soglia. La classe viene
+   messa e tolta a scatti da lib/blink: niente animazioni CSS, che sui tablet economici costano troppo. */
+.card.alarm {
+  border-color: var(--alarm);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--alarm) 20%, var(--surface-hi)) 0%, color-mix(in srgb, var(--alarm) 12%, var(--surface)) 100%);
+  box-shadow:
+    inset 0 0 0 2px var(--alarm),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Vetro «liquido», per quello che si tocca (i tasti, il riproduttore): una lastra traslucida dagli angoli morbidi,
+   senza bordo disegnato. Il contorno è luce: un riflesso in alto a sinistra, il suo rimando in basso a destra, e
+   un chiarore raccolto sul fondo. Il colore (--tint, con .tinted) tinge il vetro restando trasparente. Solo
+   sfumature ferme: niente sfocatura dello sfondo (dietro c'è il nero della pagina, e sui tablet economici
+   costerebbe) e niente animazioni. Sta dopo .card: ne prende il posto su sfondo, bordo e ombra. */
+.glass {
+  --glass: rgba(255, 255, 255, 0.07);
+  --glow: rgba(255, 255, 255, 0.16);
+  border: 0;
+  border-radius: 26px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%),
+    var(--glass);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.7),
+    inset -1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.32),
+    inset 0 -18px 26px -18px var(--glow),
+    var(--glass-drop, 0 10px 26px rgba(0, 0, 0, 0.4));
+}
+.glass.tinted {
+  --glass: color-mix(in srgb, var(--tint) 46%, transparent);
+  --glow: color-mix(in srgb, var(--tint) 70%, white);
+}
+/* Toccato: il vetro si stringe appena e si accende. */
+.glass.hit {
+  transform: scale(0.96);
+  filter: brightness(1.45);
+}
+
+.card > .body {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  padding: clamp(8px, 6.5cqmin, 16px) clamp(12px, 8cqmin, 20px);
+}
+
+.title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 2.9vmin;
+  /* Segue anche la larghezza: in una card stretta un titolo come "Scheda video" deve starci intero. */
+  font-size: clamp(16px, min(12cqmin, 10.5cqw), 30px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+/* Titolo e, sotto, il sottotitolo facoltativo: una riga ciascuno, accorciata con i puntini se non ci sta. */
+.title .lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.title .t,
+.title .sub {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title .sub {
+  font-size: 0.7em;
+  font-weight: 400;
+  opacity: 0.8;
+}
+/* Con due righe l'icona resta accanto al titolo, non a metà tra le due. */
+.title.two {
+  align-items: flex-start;
+}
+.title.two .icon {
+  margin-top: 0.05em;
+}
+/* La testata con il sottotitolo è più alta di una riga: chi sceglie la misura del testo dall'altezza della card
+   (le celle di elenco e indicatore) la toglie da qui. È la riga del sottotitolo: 0.7 del titolo, interlinea 1.25. */
+.card:has(.title.two) {
+  --sub-h: calc(0.875 * clamp(16px, min(12cqmin, 10.5cqw), 30px));
+}
+
+/* Animazione dei valori (arco, barre): i widget scrivono la durata come calc(… * var(--move, 1)).
+   Tablet e telefoni: spenta, il valore cambia a scatto. Sui tablet economici l'animazione a ogni secondo teneva
+   occupata la grafica di Chrome per oltre un core intero. Dal PC si decide per il singolo dispositivo
+   (Impostazioni): "mai" la spegne ovunque, "sempre" la accende anche sui dispositivi touch.
+   Chi ha chiesto meno animazioni al proprio sistema viene sempre rispettato. */
+@media (hover: none) and (pointer: coarse) {
+  html:not([data-motion='on']) {
+    --move: 0;
+  }
+}
+html[data-motion='off'] {
+  --move: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    --move: 0;
+  }
+}
+
+/* I numeri che cambiano ogni secondo usano cifre a larghezza fissa: niente tremolio. */
+.num,
+.val,
+.now {
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.stale .card {
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
+
+/* L'icona davanti all'etichetta di una riga (elenco, celle, dettagli sotto l'indicatore): sta sulla riga del testo. */
+.label > .icon {
+  margin-right: 0.35em;
+  vertical-align: -0.2em;
+}

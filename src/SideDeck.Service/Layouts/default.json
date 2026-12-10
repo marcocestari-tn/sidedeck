@@ -1,0 +1,65 @@
+{
+  "name": "Predefinito",
+  "grid": { "cols": 24, "rows": 16, "gap": 12, "padding": 14 },
+  "pages": [ { "id": "p1", "widgets": [
+    { "id": "cpu-load", "type": "gauge", "x": 0, "y": 0, "w": 6, "h": 6, "title": "Processore", "icon": "cpu",
+      "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Total$" },
+      "items": [
+        { "label": "Frequenza", "agg": "max", "sensor": { "hwType": "^Cpu$", "type": "Clock", "name": "^(CPU )?Core #\\d+" } },
+        { "label": "Potenza", "sensor": { "hwType": "^Cpu$", "type": "Power", "name": "^(CPU )?Package$" } }
+      ] },
+    { "id": "cpu-temp", "type": "gauge", "x": 6, "y": 0, "w": 6, "h": 6, "title": "Temperatura CPU", "icon": "temp",
+      "thresholds": [{ "to": 75, "color": "#338ced" }, { "to": 90, "color": "#fbb315" }, { "color": "#dc3c3d" }],
+      "sensor": { "hwType": "^Cpu$", "type": "Temperature", "name": "^(CPU Package|Core \\(Tctl/Tdie\\)|Core Max)$" },
+      "items": [
+        { "label": "Ventola", "sensor": { "hwType": "^SuperIO$", "type": "Fan", "name": "^CPU Fan" } },
+        { "label": "Tensione", "sensor": { "hwType": "^Cpu$", "type": "Voltage", "name": "^(CPU Core|Core \\(SVI2 TFN\\)|Vcore)$" } }
+      ] },
+    { "id": "gpu-load", "type": "gauge", "x": 12, "y": 0, "w": 6, "h": 6, "title": "Scheda video", "icon": "gpu",
+      "sensor": { "hwType": "^Gpu", "type": "Load", "name": "^GPU Core$" },
+      "items": [
+        { "label": "Frequenza", "sensor": { "hwType": "^Gpu", "type": "Clock", "name": "^GPU Core$" } },
+        { "label": "Potenza", "sensor": { "hwType": "^Gpu", "type": "Power" } }
+      ] },
+    { "id": "gpu-temp", "type": "gauge", "x": 18, "y": 0, "w": 6, "h": 6, "title": "Temperatura GPU", "icon": "temp",
+      "thresholds": [{ "to": 75, "color": "#338ced" }, { "to": 88, "color": "#fbb315" }, { "color": "#dc3c3d" }],
+      "sensor": { "hwType": "^Gpu", "type": "Temperature", "name": "^GPU Core$" },
+      "items": [
+        { "label": "Ventola", "sensor": { "hwType": "^Gpu", "type": "Fan" } },
+        { "label": "Punto più caldo", "sensor": { "hwType": "^Gpu", "type": "Temperature", "name": "^GPU Hot Spot$" } }
+      ] },
+
+    { "id": "cpu-cores", "type": "bars", "x": 0, "y": 6, "w": 12, "h": 4, "title": "Carico per thread", "icon": "bars",
+      "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Core #\\d+" } },
+    { "id": "mem-info", "type": "list", "x": 12, "y": 6, "w": 6, "h": 4, "title": "Memoria", "icon": "memory",
+      "items": [
+        { "label": "RAM", "sensor": { "hw": "^Total Memory$", "type": "Data", "name": "^Memory Used$" },
+          "free": { "hw": "^Total Memory$", "type": "Data", "name": "^Memory Available$" } },
+        { "label": "VRAM", "sensor": { "hwType": "^Gpu", "type": "SmallData", "name": "^GPU Memory Used$" },
+          "of": { "hwType": "^Gpu", "type": "SmallData", "name": "^GPU Memory Total$" } },
+        { "label": "Virtuale", "sensor": { "hw": "^Virtual Memory$", "type": "Data", "name": "^Memory Used$" },
+          "free": { "hw": "^Virtual Memory$", "type": "Data", "name": "^Memory Available$" } }
+      ] },
+    { "id": "temps", "type": "list", "x": 18, "y": 6, "w": 6, "h": 4, "title": "Temperature", "icon": "temp",
+      "items": [
+        { "label": "Scheda madre", "sensor": { "hwType": "^SuperIO$", "type": "Temperature", "name": "^System$" } },
+        { "label": "Disco", "sensor": { "hwType": "^Storage$", "type": "Temperature" } },
+        { "label": "RAM", "agg": "max", "sensor": { "hw": "^DIMM #\\d+$", "type": "Temperature", "name": "^DIMM #\\d+$" } }
+      ] },
+
+    { "id": "net", "type": "net", "x": 0, "y": 10, "w": 12, "h": 4, "title": "Rete", "icon": "network",
+      "down": "/sidedeck/net/down", "up": "/sidedeck/net/up" },
+    { "id": "cpu-chart", "type": "chart", "x": 12, "y": 10, "w": 12, "h": 4, "title": "Processore, ultimi 5 minuti", "icon": "chart",
+      "items": [
+        { "label": "Uso", "sensor": { "hwType": "^Cpu$", "type": "Load", "name": "^CPU Total$" } }
+      ] },
+
+    { "id": "clock", "type": "clock", "x": 0, "y": 14, "w": 6, "h": 2 },
+    { "id": "ram-load", "type": "value", "x": 6, "y": 14, "w": 6, "h": 2, "title": "RAM occupata", "icon": "memory", "bar": true,
+      "sensor": { "hw": "^Total Memory$", "type": "Load", "name": "^Memory$" } },
+    { "id": "vram-load", "type": "value", "x": 12, "y": 14, "w": 6, "h": 2, "title": "VRAM occupata", "icon": "gpu", "bar": true,
+      "sensor": { "hwType": "^Gpu", "type": "Load", "name": "^GPU Memory$" } },
+    { "id": "power", "type": "value", "x": 18, "y": 14, "w": 6, "h": 2, "title": "Potenza CPU + GPU", "icon": "bolt", "agg": "sum",
+      "sensor": { "hwType": "^(Cpu|Gpu)", "type": "Power", "name": "Package$" } }
+  ] } ]
+}

@@ -1,0 +1,57 @@
+SideDeck - crediti e componenti di terzi / credits and third-party components
+==============================================================================
+
+PawnIO 2.2.0
+  Autore / author : namazso
+  Sito / website  : https://pawnio.eu
+  Sorgenti / source: https://github.com/namazso/PawnIO
+  Licenza / license: GNU General Public License v2 (o successiva), con eccezione
+                     per i programmi che parlano col driver solo tramite la sua
+                     interfaccia di controllo. Testo: licenses\PawnIO-COPYING.txt
+
+  Il setup di SideDeck contiene il programma di installazione ufficiale di PawnIO,
+  non modificato e firmato dal suo autore, e lo esegue solo se il driver non è già
+  presente e se la casella relativa è spuntata. PawnIO resta un programma a sé:
+  ha la sua voce in "App installate" e non viene rimosso disinstallando SideDeck.
+
+  SideDeck's setup contains the official, unmodified PawnIO installer, signed by
+  its author, and runs it only if the driver is missing and the option is ticked.
+  PawnIO stays a separate program with its own entry in "Installed apps"; it is
+  not removed when SideDeck is uninstalled.
+
+LibreHardwareMonitorLib 0.9.6
+  Autori / authors: LibreHardwareMonitor contributors
+  Sorgenti / source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+  Licenza / license: Mozilla Public License 2.0 - https://mozilla.org/MPL/2.0/
+
+.NET 8 runtime e ASP.NET Core
+  Microsoft e .NET Foundation - licenza MIT - https://github.com/dotnet
+
+Windows SDK per .NET (Microsoft.Windows.SDK.NET 10.0.19041.56, WinRT.Runtime)
+  Microsoft - licenza del Windows SDK - https://aka.ms/WinSDKLicenseURL
+  Descrive a .NET le interfacce di Windows: il programma di supporto la usa per
+  leggere e comandare il riproduttore. / Lets .NET call Windows interfaces: the
+  helper uses it to read and control the media player.
+
+NAudio 2.4.0 (NAudio.Wasapi, NAudio.Core)
+  Autore / author : Mark Heath e contributori / and contributors
+  Sorgenti / source: https://github.com/naudio/NAudio
+  Licenza / license: MIT
+  Parla con l'audio di Windows: il programma di supporto la usa per leggere e
+  cambiare il volume e il muto dell'audio e del microfono. / Talks to Windows
+  audio: the helper uses it to read and change the volume and the mute of the
+  output and the microphone.
+
+Svelte
+  Svelte contributors - licenza MIT - https://svelte.dev
+
+Insieme a LibreHardwareMonitorLib / shipped with LibreHardwareMonitorLib
+  HidSharp 2.6.4 - James F. Bellinger - Apache License 2.0
+  DiskInfoToolkit 1.1.2, RAMSPDToolkit-NDD 1.4.2, BlackSharp.Core 1.0.7 -
+    Mozilla Public License 2.0
+  System.Management, System.IO.Ports, System.CodeDom, System.Threading.AccessControl -
+    Microsoft - licenza MIT
+
+qrcode-generator 2.0.4
+  Kazuhiko Arase - licenza MIT
+  Disegna il codice QR dell'abbinamento. / Draws the pairing QR code.

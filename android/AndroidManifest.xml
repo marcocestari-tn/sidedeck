@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Il guscio Android di SideDeck (prova): mostra la dashboard servita dal PC e aggiunge quello che una pagina web
+  non puo' fare, cioe' lasciar spegnere lo schermo quando il PC sparisce e riaccenderlo quando torna.
+  Niente librerie: solo le API di Android, cosi' si compila con gli strumenti gia' installati (vedi build.ps1).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.sidedeck.shell"
+    android:versionCode="1"
+    android:versionName="0.1">
+
+    <!-- targetSdk 29: il servizio in primo piano non chiede ne' un tipo ne' il permesso per le notifiche. -->
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- La vibrazione al tocco la chiede la pagina (navigator.vibrate): dentro un'app serve il permesso. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- La dashboard arriva dal PC in http, sulla rete di casa. -->
+    <application
+        android:label="SideDeck"
+        android:icon="@mipmap/icon"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service android:name=".WatchService" android:exported="false" />
+    </application>
+</manifest>
