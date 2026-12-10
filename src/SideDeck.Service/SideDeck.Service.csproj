@@ -30,6 +30,10 @@
     <Content Update="Layouts\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- I testi, un file per lingua: gli stessi che Vite mette nelle pagine. -->
     <Content Include="..\..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- PresentMon (Intel, MIT): il programma da cui arrivano gli FPS, con la sua licenza. Vedi third_party\presentmon\README.md.
+         Chi compila senza averlo messo lì ha tutto il resto: gli FPS restano senza valore. -->
+    <Content Include="..\..\third_party\presentmon\PresentMon-*-x64.exe" Link="presentmon\PresentMon.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\third_party\presentmon\LICENSE.txt" Link="presentmon\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

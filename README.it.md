@@ -93,6 +93,10 @@ dotnet publish src\SideDeck.Service -c Release -r win-x64 --self-contained true 
 dotnet publish src\SideDeck.Helper  -c Release -r win-x64 --self-contained true -o dist\stage --nologo
 ```
 
+Per gli FPS, prima di pubblicare metti PresentMon in `third_party\presentmon\` (vedi
+[third_party/presentmon/README.md](third_party/presentmon/README.md)): senza, tutto il resto funziona e gli FPS
+restano semplicemente senza valore.
+
 Per costruire l'installer, prima metti in `third_party\pawnio\` il programma di installazione ufficiale di
 PawnIO (vedi [third_party/pawnio/README.md](third_party/pawnio/README.md): non fa parte di questo
 repository), poi:
@@ -185,8 +189,9 @@ Hai trovato un problema? Vedi [SECURITY.md](SECURITY.md).
 - Solo Windows sul lato PC; l'installer non è firmato.
 - I sensori completi vogliono il driver PawnIO e un servizio che gira da amministratore (quello installato lo
   fa).
-- Gli FPS vengono dagli eventi di presentazione di Windows: sono il tempo tra un fotogramma e l'altro, non la
-  latenza dal clic all'immagine.
+- Gli FPS li misura PresentMon di Intel, che il servizio avvia. SideDeck mostra i fotogrammi al secondo e il
+  tempo tra un fotogramma e l'altro; la latenza dal clic all'immagine, che PresentMon sa misurare, non è ancora
+  mostrata.
 - I tasti simulati non arrivano alle finestre aperte come amministratore.
 - Il guscio Android non parte da solo all'accensione del dispositivo, e al PC serve un indirizzo fisso sulla
   rete.
@@ -202,6 +207,7 @@ SideDeck è distribuito con la [licenza MIT](LICENSE).
 
 Si appoggia al lavoro di altri: [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
 (MPL 2.0) legge i sensori, [PawnIO](https://pawnio.eu) di namazso (GPL 2) è il driver che glielo permette,
+[PresentMon](https://github.com/GameTechDev/PresentMon) di Intel (MIT) misura i fotogrammi,
 [NAudio](https://github.com/naudio/NAudio) (MIT) parla con l'audio di Windows, [Svelte](https://svelte.dev)
 (MIT) disegna le pagine. L'elenco completo è in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

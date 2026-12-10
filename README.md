@@ -92,6 +92,10 @@ dotnet publish src\SideDeck.Service -c Release -r win-x64 --self-contained true 
 dotnet publish src\SideDeck.Helper  -c Release -r win-x64 --self-contained true -o dist\stage --nologo
 ```
 
+For the FPS, put PresentMon in `third_party\presentmon\` before publishing (see
+[third_party/presentmon/README.md](third_party/presentmon/README.md)): without it everything else works and
+the FPS simply have no value.
+
 To build the setup, first put the official PawnIO installer in `third_party\pawnio\` (see
 [third_party/pawnio/README.md](third_party/pawnio/README.md): it is not part of this repository), then:
 
@@ -182,8 +186,8 @@ Found a problem? See [SECURITY.md](SECURITY.md).
 
 - Windows only on the PC side; the setup is not code-signed.
 - Full sensors need the PawnIO driver and a service running as administrator (the installed service does).
-- FPS come from Windows presentation events: they are the time between frames, not the click-to-photon
-  latency.
+- FPS are measured by Intel's PresentMon, which the service runs. SideDeck shows frames per second and the
+  time between frames; the click-to-photon latency PresentMon can also measure is not shown yet.
 - Simulated keys do not reach windows opened as administrator.
 - The Android shell does not start by itself when the device boots, and the PC needs a fixed address on the
   network.
@@ -199,6 +203,7 @@ SideDeck is released under the [MIT License](LICENSE).
 
 It stands on the work of others: [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
 (MPL 2.0) reads the sensors, [PawnIO](https://pawnio.eu) by namazso (GPL 2) is the driver behind them,
+[PresentMon](https://github.com/GameTechDev/PresentMon) by Intel (MIT) measures the frames,
 [NAudio](https://github.com/naudio/NAudio) (MIT) talks to Windows audio, [Svelte](https://svelte.dev) (MIT)
 draws the pages. The full list is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

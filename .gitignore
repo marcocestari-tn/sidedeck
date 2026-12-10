@@ -11,5 +11,7 @@ src/SideDeck.Service/wwwroot/
 tools/sensor-probe/out/
 # the official PawnIO installer is downloaded by whoever builds the setup, never committed (see third_party/pawnio/README.md)
 third_party/pawnio/PawnIO_setup.exe
+# PresentMon (the FPS come from it) is downloaded by whoever builds, never committed (see third_party/presentmon/README.md)
+third_party/presentmon/*.exe
 # local copies of the data folder
 backup/

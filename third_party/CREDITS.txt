@@ -24,6 +24,16 @@ LibreHardwareMonitorLib 0.9.6
   Sorgenti / source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
   Licenza / license: Mozilla Public License 2.0 - https://mozilla.org/MPL/2.0/
 
+PresentMon 2.6.1 (console)
+  Autore / author : Intel Corporation
+  Sorgenti / source: https://github.com/GameTechDev/PresentMon
+  Licenza / license: MIT. Testo / text: presentmon\LICENSE.txt
+  Misura i fotogrammi presentati dai programmi: il servizio lo avvia e ne legge
+  i numeri per gli FPS. E' il programma ufficiale, non modificato e firmato da
+  Intel. / Measures the frames programs present: the service runs it and reads
+  its numbers for the FPS. It is the official program, unmodified and signed
+  by Intel.
+
 .NET 8 runtime e ASP.NET Core
   Microsoft e .NET Foundation - licenza MIT - https://github.com/dotnet
 

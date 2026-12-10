@@ -1,32 +1,27 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SideDeck.Service;
 
 /// <summary>
 /// I fotogrammi al secondo del gioco in esecuzione. Windows non ha una lettura pronta degli FPS: emette però un
-/// evento per ogni fotogramma che un programma presenta (ETW), ed è da lì che li ricavano anche gli strumenti dei
-/// produttori di schede video. Qui si apre una sessione di ascolto in tempo reale e si contano quegli eventi per
-/// processo. Serve essere amministratore (il servizio lo è) o nel gruppo «Performance Log Users» di Windows; senza,
-/// gli FPS restano semplicemente senza valore.
+/// evento per ogni fotogramma che un programma presenta. Leggerli e rimetterli insieme è il mestiere di PresentMon
+/// (di Intel, licenza MIT): lo strumento da cui prendono gli FPS anche i programmi dei produttori di schede video.
+/// Qui non si ascoltano gli eventi a mano: si avvia <c>presentmon\PresentMon.exe</c>, che sta accanto al servizio, e
+/// si leggono le righe che scrive, una per fotogramma, con il tempo passato dal fotogramma precedente già calcolato.
 ///
-/// La sessione ha il nome di questa copia di SideDeck (la porta), così due copie sullo stesso PC non si chiudono
-/// l'ascolto a vicenda. Se qualcuno la chiude da fuori viene riaperta da sola.
+/// Serve essere amministratore (il servizio lo è) o nel gruppo «Performance Log Users» di Windows; senza, o senza
+/// il programma, gli FPS restano semplicemente senza valore.
 ///
-/// Si contano solo tre eventi: l'inizio di Present di DXGI (Direct3D 10/11/12) e di Direct3D 9 e, per i programmi
-/// che non passano da lì (Vulkan, OpenGL), il Present che arriva al kernel grafico.
+/// L'ascolto ha il nome di questa copia di SideDeck (la porta), così due copie sullo stesso PC non se lo chiudono
+/// a vicenda e non si tocca quello di chi usa PresentMon per conto suo. Se viene chiuso da fuori si riapre da solo.
 /// </summary>
 public sealed class FpsMonitor : IDisposable
 {
     /// <summary>Dopo quanti secondi si riprova ad aprire un ascolto caduto: ogni volta il doppio, fino al massimo.</summary>
     private const int RetrySeconds = 2, RetryMax = 60;
-
-    // Identificativi dei fornitori di eventi (primo campo del GUID, basta a distinguerli) e degli eventi contati.
-    private static readonly Guid Dxgi = new("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9");
-    private static readonly Guid D3D9 = new("783ACA0A-790E-4D7F-8451-AA850511C6B9");
-    private static readonly Guid DxgKrnl = new("802EC45A-1E99-4B83-9920-87C98277BA9D");
-    private const int DxgiData1 = unchecked((int)0xCA11C036), D3D9Data1 = 0x783ACA0A, DxgKrnlData1 = unchecked((int)0x802EC45A);
-    private const ushort DxgiPresentStart = 42, D3D9PresentStart = 1, DxgKrnlPresent = 184;
 
     /// <summary>
     /// Programmi che presentano fotogrammi di continuo ma non sono giochi: il desktop, i browser, le applicazioni
@@ -51,13 +46,26 @@ public sealed class FpsMonitor : IDisposable
     private const int ReleaseSeconds = 6;
     /// <summary>Minimo, medio e massimo guardano gli ultimi minuti del gioco seguito, come i grafici della dashboard.</summary>
     private const int StatsSeconds = 300;
+    /// <summary>Oltre questo distacco dal fotogramma precedente non è un fotogramma lento: il programma era fermo.</summary>
+    private const double PauseMs = 1000;
+    /// <summary>Si misura quando i fotogrammi arrivati coprono almeno questo tempo: con meno il numero non vuol dire niente.</summary>
+    private const double EnoughMs = 50;
+
+    /// <summary>
+    /// Una superficie su cui un programma presenta (per PresentMon, una «swap chain»): i fotogrammi arrivati
+    /// dall'ultima misura, il tempo che coprono e il più lento.
+    /// </summary>
+    private sealed class Surface
+    {
+        public int Frames;
+        public double Ms, Worst;
+        public int Quiet;
+    }
 
     private sealed class Proc
     {
-        /// <summary>Istanti (contatore ad alta risoluzione) dei fotogrammi presentati: da DXGI/D3D9 e dal kernel grafico.</summary>
-        public readonly List<long> Api = new(), Kernel = new();
-        /// <summary>L'ultimo fotogramma già contato, per ciascuna delle due fonti (0 = nessuno).</summary>
-        public long LastApi, LastKernel;
+        /// <summary>Un programma può presentare su più superfici (il gioco e una sua finestra accanto): conta la più svelta.</summary>
+        public readonly Dictionary<string, Surface> Surfaces = new();
         public string? Name;
         /// <summary>Fotogrammi al secondo dell'ultimo tratto misurato, e da quanti giri non arriva niente.</summary>
         public double Fps;
@@ -68,17 +76,17 @@ public sealed class FpsMonitor : IDisposable
     }
 
     private readonly ILogger<FpsMonitor> _log;
-    /// <summary>Nome della sessione di ascolto: uno per copia di SideDeck.</summary>
+    /// <summary>Nome dell'ascolto: uno per copia di SideDeck.</summary>
     private readonly string _name;
+    /// <summary>PresentMon sta in una cartella sua accanto al servizio: si avvia solo da lì, con il percorso intero.</summary>
+    private readonly string _exe = Path.Combine(AppContext.BaseDirectory, "presentmon", "PresentMon.exe");
     private readonly object _gate = new();
     private readonly Dictionary<int, Proc> _procs = new();
-    private readonly EventRecordCallback _callback;
-    private readonly IntPtr _props;
     private Thread? _thread;
-    private ulong _session;
     private volatile bool _running;
-    /// <summary>L'ascolto è stato chiuso da fuori: va riaperto. Non vale per chi non l'ha mai potuto aprire.</summary>
+    /// <summary>L'ascolto è caduto dopo aver funzionato: va riaperto. Non vale per chi non l'ha mai potuto aprire.</summary>
     private volatile bool _lost;
+    private volatile bool _worked;
     private volatile int _retry = RetrySeconds;
     private int _waited;
 
@@ -100,12 +108,12 @@ public sealed class FpsMonitor : IDisposable
     public float? FrameWorst { get; private set; }
     /// <summary>Nome del programma seguito (senza ".exe"), o null.</summary>
     public string? Game { get; private set; }
-    /// <summary>La sessione di ascolto è aperta: senza (Windows non l'ha concessa, o è caduta) gli FPS non hanno valore.</summary>
+    /// <summary>L'ascolto è aperto: senza (manca PresentMon, Windows non l'ha concesso, o è caduto) gli FPS non hanno valore.</summary>
     public bool Listening => _running;
     /// <summary>Chi sta presentando fotogrammi adesso, e come è stato considerato: per capire da fuori cosa si sta seguendo.</summary>
     public IReadOnlyList<Presenter> Presenters { get; private set; } = Array.Empty<Presenter>();
 
-    /// <summary>Eventi ricevuti da Windows nell'ultimo giro: devono essere poco più dei fotogrammi (il filtro lascia passare solo quelli).</summary>
+    /// <summary>Righe ricevute da PresentMon nell'ultimo giro: una per fotogramma presentato, di qualunque programma.</summary>
     public int Events { get; private set; }
     private int _seen;
 
@@ -115,31 +123,34 @@ public sealed class FpsMonitor : IDisposable
     {
         _log = log;
         _name = $"SideDeckFps.{settings.Port}";
-        _callback = OnEvent;
-        _props = Marshal.AllocHGlobal(PropsSize);
     }
 
-    // ---------- sessione di ascolto ----------
+    // ---------- PresentMon ----------
+
+    /// <summary>
+    /// Le opzioni sono fisse. Righe su un canale invece che in un file; un ascolto col nome di questa copia, chiudendo
+    /// quello rimasto da un arresto brusco; niente misure sul lavoro della scheda video né sui tasti e sul mouse,
+    /// che qui non si mostrano e costano. Resta acceso il percorso fino allo schermo: è quello che fa vedere anche
+    /// i giochi Vulkan e OpenGL, che non passano da Direct3D.
+    /// </summary>
+    private string[] Options => new[]
+    {
+        "--output_stdout", "--no_console_stats", "--session_name", _name, "--stop_existing_session",
+        "--no_track_gpu", "--no_track_input",
+    };
 
     public void Start()
     {
+        if (!File.Exists(_exe))
+        {
+            _log.LogInformation("FPS non disponibili: manca PresentMon ({Path})", _exe);
+            return;
+        }
         try
         {
-            // Una sessione rimasta da un arresto brusco va chiusa, altrimenti non se ne apre un'altra con lo stesso nome.
-            ControlTraceW(0, _name, FreshProps(), ControlStop);
-
-            var err = StartTraceW(out _session, _name, FreshProps());
-            if (err != 0)
-            {
-                _log.LogInformation(err == 5
-                    ? "FPS non disponibili: per ascoltare i fotogrammi serve essere amministratore o nel gruppo Performance Log Users"
-                    : "FPS non disponibili: sessione di ascolto non aperta (errore {Err})", err);
-                return;
-            }
-
-            Enable(Dxgi, 0x2, DxgiPresentStart);
-            Enable(D3D9, 0x2, D3D9PresentStart);
-            Enable(DxgKrnl, 0x8000000, DxgKrnlPresent);
+            var child = Launch(Options);
+            // Se il servizio viene chiuso di colpo PresentMon deve chiudersi con lui, non restare acceso da solo.
+            KillWithService(child);
 
             // Si riparte da zero: quello che si stava seguendo prima di una caduta non vale più.
             lock (_gate) _procs.Clear();
@@ -147,7 +158,7 @@ public sealed class FpsMonitor : IDisposable
             _idle = 0;
             _lost = false;
             _running = true;
-            _thread = new Thread(Listen) { IsBackground = true, Name = "fps-trace" };
+            _thread = new Thread(() => Read(child)) { IsBackground = true, Name = "fps-presentmon" };
             _thread.Start();
         }
         catch (Exception ex)
@@ -156,102 +167,115 @@ public sealed class FpsMonitor : IDisposable
         }
     }
 
-    /// <summary>Accende un fornitore di eventi chiedendo un solo evento: gli altri (sono molti di più) non partono nemmeno.</summary>
-    private void Enable(Guid provider, ulong keyword, ushort eventId)
+    private Process Launch(string[] options)
     {
-        // EVENT_FILTER_EVENT_ID { FilterIn, Reserved, Count, Events[1] }, EVENT_FILTER_DESCRIPTOR { Ptr, Size, Type }
-        // ed ENABLE_TRACE_PARAMETERS (versione 2), uno dopo l'altro nello stesso blocco di memoria.
-        var mem = Marshal.AllocHGlobal(8 + 16 + 48);
-        try
+        var info = new ProcessStartInfo(_exe)
         {
-            for (var i = 0; i < 72; i += 8) Marshal.WriteInt64(mem, i, 0);
-            Marshal.WriteByte(mem, 0, 1);
-            Marshal.WriteInt16(mem, 2, 1);
-            Marshal.WriteInt16(mem, 4, (short)eventId);
-            Marshal.WriteInt64(mem, 8, mem.ToInt64());
-            Marshal.WriteInt32(mem, 16, 6);
-            Marshal.WriteInt32(mem, 20, unchecked((int)0x80000200)); // EVENT_FILTER_TYPE_EVENT_ID
-            Marshal.WriteInt32(mem, 24, 2);
-            Marshal.WriteIntPtr(mem, 24 + 32, mem + 8);
-            Marshal.WriteInt32(mem, 24 + 40, 1);
-
-            var err = EnableTraceEx2(_session, provider, 1, 4, keyword, 0, 0, mem + 24);
-            if (err != 0) _log.LogWarning("FPS: eventi {Provider} non attivati (errore {Err})", provider, err);
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(mem);
-        }
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = Path.GetDirectoryName(_exe)!,
+        };
+        foreach (var option in options) info.ArgumentList.Add(option);
+        return Process.Start(info) ?? throw new InvalidOperationException("PresentMon non è partito");
     }
 
-    private void Listen()
+    /// <summary>Sul thread di lettura: la prima riga dice quali colonne ci sono, le altre sono un fotogramma ciascuna.</summary>
+    private void Read(Process child)
     {
-        // EVENT_TRACE_LOGFILEW: servono solo il nome della sessione, il modo e la funzione che riceve gli eventi.
-        var logfile = Marshal.AllocHGlobal(448);
-        var name = Marshal.StringToHGlobalUni(_name);
-        var trace = InvalidHandle;
+        var header = false;
+        // Quello che PresentMon dice a parole (avvisi, il motivo di un rifiuto) si tiene per il registro.
+        var said = new StringBuilder();
+        child.ErrorDataReceived += (_, e) =>
+        {
+            if (e.Data is { Length: > 0 } line && said.Length < 600) lock (said) said.Append(line.Trim()).Append(' ');
+        };
         try
         {
-            for (var i = 0; i < 448; i += 8) Marshal.WriteInt64(logfile, i, 0);
-            Marshal.WriteIntPtr(logfile, 8, name);
-            // Tempo reale, eventi nel formato nuovo, istanti lasciati come contatore ad alta risoluzione.
-            Marshal.WriteInt32(logfile, 28, 0x100 | 0x10000000 | 0x1000);
-            Marshal.WriteIntPtr(logfile, 424, Marshal.GetFunctionPointerForDelegate(_callback));
-
-            trace = OpenTraceW(logfile);
-            if (trace == InvalidHandle)
+            child.BeginErrorReadLine();
+            // Il lettore riconosce da sé se il testo arriva a 8 o a 16 bit.
+            using var reader = new StreamReader(child.StandardOutput.BaseStream, Encoding.UTF8, true);
+            int app = -1, pid = -1, surface = -1, between = -1, columns = 0;
+            while (reader.ReadLine() is { } line)
             {
-                _log.LogWarning("FPS: ascolto non avviato (errore {Err})", Marshal.GetLastWin32Error());
-                return;
+                if (line.Length == 0) continue;
+                var cells = line.Split(',');
+                if (!header)
+                {
+                    // Le colonne si cercano per nome: la loro posizione cambia con le opzioni e con la versione.
+                    app = Array.IndexOf(cells, "Application");
+                    pid = Array.IndexOf(cells, "ProcessID");
+                    surface = Array.IndexOf(cells, "SwapChainAddress");
+                    between = Array.IndexOf(cells, "MsBetweenPresents");
+                    if (app < 0 || pid < 0 || surface < 0 || between < 0)
+                    {
+                        _log.LogWarning("FPS non disponibili: PresentMon scrive colonne che non conosco ({Header})", line.Length > 200 ? line[..200] : line);
+                        return;
+                    }
+                    columns = cells.Length;
+                    header = true;
+                    _worked = true;
+                    _retry = RetrySeconds;
+                    _log.LogInformation("FPS: ascolto dei fotogrammi avviato (PresentMon)");
+                    continue;
+                }
+                // Una riga con un numero diverso di celle (un nome di programma con la virgola) non si interpreta.
+                if (cells.Length != columns || !int.TryParse(cells[pid], NumberStyles.None, CultureInfo.InvariantCulture, out var id)) continue;
+                Frame(id, cells[app], cells[surface], cells[between]);
             }
-            _log.LogInformation("FPS: ascolto dei fotogrammi avviato");
-            _retry = RetrySeconds;
-            // Resta qui finché la sessione non viene chiusa.
-            var err = ProcessTrace(new[] { trace }, 1, IntPtr.Zero, IntPtr.Zero);
-            if (_running) _log.LogWarning("FPS: ascolto interrotto (errore {Err}), lo riapro", err);
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "FPS: ascolto interrotto");
+            if (_running) _log.LogWarning(ex, "FPS: ascolto interrotto");
         }
         finally
         {
-            // Finito senza che lo chiedesse Dispose: l'ha chiuso qualcun altro, e Tick lo riapre.
-            _lost = _running;
+            try
+            {
+                if (!child.WaitForExit(2000)) child.Kill();
+            }
+            catch
+            {
+                // Già chiuso.
+            }
+            if (_running)
+            {
+                string why;
+                lock (said) why = said.ToString().Trim();
+                // Chiuso senza che lo chiedesse Dispose. Se aveva funzionato l'ha chiuso qualcun altro, e Tick lo
+                // riapre; se non ha mai scritto niente non può (permessi), e riprovare non serve.
+                if (header) _log.LogWarning("FPS: ascolto interrotto, lo riapro. {Why}", why);
+                else if (_worked) _log.LogWarning("FPS: ascolto non riaperto, riprovo. {Why}", why);
+                else _log.LogInformation("FPS non disponibili: PresentMon non ha aperto l'ascolto (serve essere amministratore o nel gruppo Performance Log Users). {Why}", why);
+                _lost = _worked;
+            }
             _running = false;
-            if (trace != InvalidHandle) CloseTrace(trace);
-            Marshal.FreeHGlobal(logfile);
-            Marshal.FreeHGlobal(name);
+            child.Dispose();
         }
     }
 
-    /// <summary>Chiamata da Windows per ogni evento, sul thread di ascolto: deve fare pochissimo.</summary>
-    private void OnEvent(IntPtr record)
+    /// <summary>Un fotogramma presentato: lo conta, col tempo passato dal precedente sulla stessa superficie.</summary>
+    private void Frame(int pid, string app, string surface, string between)
     {
-        // EVENT_RECORD: intestazione (flag a 4, processo a 12, istante a 16, fornitore a 24, evento a 40), poi i dati.
         _seen++;
-        var id = (ushort)Marshal.ReadInt16(record, 40);
-        var provider = Marshal.ReadInt32(record, 24);
-        bool api;
-        if (provider == DxgiData1 && id == DxgiPresentStart)
-        {
-            // Un Present "di prova" (DXGI_PRESENT_TEST) non mostra niente: non è un fotogramma. I flag stanno dopo il
-            // puntatore alla swap chain, largo 4 o 8 byte secondo il programma che ha scritto l'evento.
-            var pointer = (Marshal.ReadInt16(record, 4) & 0x20) != 0 ? 4 : 8;
-            var data = Marshal.ReadIntPtr(record, 96);
-            if ((ushort)Marshal.ReadInt16(record, 86) >= pointer + 4 && (Marshal.ReadInt32(data, pointer) & 1) != 0) return;
-            api = true;
-        }
-        else if (provider == D3D9Data1 && id == D3D9PresentStart) api = true;
-        else if (provider == DxgKrnlData1 && id == DxgKrnlPresent) api = false;
-        else return;
-
-        var pid = Marshal.ReadInt32(record, 12);
-        var at = Marshal.ReadInt64(record, 16);
+        // I numeri sono scritti col punto, qualunque sia la lingua di Windows. «NA»: il primo fotogramma di una superficie.
+        var timed = double.TryParse(between, NumberStyles.Float, CultureInfo.InvariantCulture, out var ms) && ms > 0 && ms <= PauseMs;
         lock (_gate)
         {
             if (!_procs.TryGetValue(pid, out var p)) _procs[pid] = p = new Proc();
-            (api ? p.Api : p.Kernel).Add(at);
+            // Il nome lo dice PresentMon, quando lo sa (di un programma di un altro utente, senza permessi, no).
+            if (p.Name is null && app.Length > 0 && app[0] != '<') p.Name = Path.GetFileNameWithoutExtension(app);
+            if (!p.Surfaces.TryGetValue(surface, out var s))
+            {
+                // Un programma che ne apre senza fine non deve far crescere la memoria.
+                if (p.Surfaces.Count >= 16) return;
+                p.Surfaces[surface] = s = new Surface();
+            }
+            if (!timed) return;
+            s.Frames++;
+            s.Ms += ms;
+            if (ms > s.Worst) s.Worst = ms;
         }
     }
 
@@ -259,7 +283,7 @@ public sealed class FpsMonitor : IDisposable
 
     /// <summary>
     /// Chiamato a ogni giro di lettura dei sensori: misura i fotogrammi arrivati dall'ultimo giro, sceglie il gioco
-    /// e aggiorna i valori. Poi chiede a Windows di consegnare subito gli eventi raccolti fin qui.
+    /// e aggiorna i valori.
     /// </summary>
     public void Tick()
     {
@@ -278,39 +302,36 @@ public sealed class FpsMonitor : IDisposable
         }
         Events = Interlocked.Exchange(ref _seen, 0);
         Follow();
-        ControlTraceW(0, _name, FreshProps(), ControlFlush);
     }
 
     /// <summary>
-    /// Fotogrammi al secondo del tratto appena arrivato: quanti sono, diviso il tempo che coprono (dall'ultimo già
-    /// contato all'ultimo di questi). Windows consegna gli eventi a blocchi, a volte un secondo e mezzo insieme e
-    /// poi niente: contando "quelli arrivati in questo giro" il numero ballerebbe; così resta quello vero.
-    /// Null se non è arrivato niente di misurabile. <paramref name="worst"/>: il distacco più lungo tra un
-    /// fotogramma e il precedente in questo tratto, in millisecondi.
+    /// Fotogrammi al secondo del tratto appena arrivato: quanti sono, diviso il tempo che coprono, che è la somma
+    /// dei distacchi scritti da PresentMon. Le righe arrivano a blocchi, a volte un secondo e mezzo insieme e poi
+    /// niente: contando "quelle arrivate in questo giro" il numero ballerebbe; così resta quello vero. Di più
+    /// superfici vale la più svelta. Null se non è arrivato niente di misurabile. <paramref name="worst"/>: il
+    /// distacco più lungo tra un fotogramma e il precedente in questo tratto, in millisecondi.
     /// </summary>
-    private static double? Rate(List<long> times, ref long last, out double worst)
+    private static double? Rate(Proc p, out double worst)
     {
         worst = 0;
-        if (times.Count == 0) return null;
-        // Gli eventi arrivano quasi sempre in ordine di tempo; per i distacchi serve che lo siano tutti.
-        times.Sort();
-        long first = times[0], end = times[^1];
-        var frames = times.Count;
-        // Dopo una pausa (o al primo tratto) il tempo si conta dal primo fotogramma arrivato, che quindi non fa numero.
-        var from = last;
-        if (from == 0 || first - from > Stopwatch.Frequency) { from = first; frames--; }
-        long before = from, gap = 0;
-        foreach (var t in times)
+        double? best = null;
+        List<string>? gone = null;
+        foreach (var (key, s) in p.Surfaces)
         {
-            if (t - before > gap) gap = t - before;
-            before = t;
+            // Troppo poco per misurare: i fotogrammi restano da parte per il prossimo giro.
+            if (s.Ms < EnoughMs)
+            {
+                if (++s.Quiet >= ReleaseSeconds) (gone ??= new()).Add(key);
+                continue;
+            }
+            var fps = s.Frames * 1000 / s.Ms;
+            if (best is null || fps > best) { best = fps; worst = s.Worst; }
+            s.Frames = 0;
+            s.Ms = s.Worst = 0;
+            s.Quiet = 0;
         }
-        times.Clear();
-        if (end > last) last = end;
-        var seconds = (end - from) / (double)Stopwatch.Frequency;
-        if (frames <= 0 || seconds <= 0.05) return null;
-        worst = gap * 1000.0 / Stopwatch.Frequency;
-        return frames / seconds;
+        if (gone is not null) foreach (var key in gone) p.Surfaces.Remove(key);
+        return best;
     }
 
     private void Follow()
@@ -326,11 +347,7 @@ public sealed class FpsMonitor : IDisposable
         {
             foreach (var (pid, p) in _procs)
             {
-                // Chi passa da DXGI o Direct3D 9 si conta lì: il Present del kernel sarebbe lo stesso fotogramma due volte.
-                var rate = Rate(p.Api, ref p.LastApi, out var slowest);
-                if (rate is null && p.LastApi == 0) rate = Rate(p.Kernel, ref p.LastKernel, out slowest);
-                else p.Kernel.Clear();
-
+                var rate = Rate(p, out var slowest);
                 if (rate is { } r) { p.Fps = r; p.Worst = slowest; p.Quiet = 0; }
                 // Un giro senza consegne capita anche a chi sta presentando; dal secondo in poi è fermo davvero.
                 else if (++p.Quiet >= 2) p.Fps = p.Worst = 0;
@@ -404,7 +421,10 @@ public sealed class FpsMonitor : IDisposable
         Game = null;
     }
 
-    /// <summary>Il nome del programma si chiede una volta sola (se il processo si è appena chiuso resta sconosciuto: non è un gioco).</summary>
+    /// <summary>
+    /// Il nome di solito lo ha già detto PresentMon; altrimenti si chiede a Windows, una volta sola (se il processo
+    /// si è appena chiuso resta sconosciuto: non è un gioco).
+    /// </summary>
     private static bool IsGame(int pid, Proc p)
     {
         if (p.Name is null)
@@ -425,53 +445,73 @@ public sealed class FpsMonitor : IDisposable
     public void Dispose()
     {
         _lost = false;
-        if (_running)
+        if (!_running) return;
+        _running = false;
+        try
         {
-            _running = false;
-            ControlTraceW(0, _name, FreshProps(), ControlStop);
-            _thread?.Join(TimeSpan.FromSeconds(3));
+            // Si chiede a PresentMon stesso di chiudere l'ascolto di questa copia: quello in corso finisce da sé,
+            // e a Windows non resta un ascolto aperto senza nessuno che lo legga.
+            using var stop = Launch(new[] { "--session_name", _name, "--terminate_existing_session" });
+            stop.StandardOutput.ReadToEndAsync();
+            stop.StandardError.ReadToEndAsync();
+            if (!stop.WaitForExit(3000)) stop.Kill();
         }
-        Marshal.FreeHGlobal(_props);
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "FPS: ascolto non chiuso");
+        }
+        // Il thread di lettura aspetta la fine di PresentMon e, se non arriva, lo chiude.
+        _thread?.Join(TimeSpan.FromSeconds(4));
     }
 
     // ---------- Windows ----------
 
-    private const uint ControlStop = 1, ControlFlush = 3;
-    private const ulong InvalidHandle = ulong.MaxValue;
-    /// <summary>EVENT_TRACE_PROPERTIES (120 byte) seguita dallo spazio per il nome della sessione.</summary>
-    private const int PropsSize = 120 + 2 * 256;
+    private static readonly object JobGate = new();
+    private static IntPtr _job;
 
-    /// <summary>Le proprietà di una sessione in tempo reale, da riscrivere prima di ogni chiamata: Windows le sovrascrive.</summary>
-    private IntPtr FreshProps()
+    /// <summary>
+    /// Lega la vita di PresentMon a quella del servizio: Windows lo chiude quando il servizio finisce, anche se
+    /// finisce di colpo (l'installer lo fa). Altrimenti resterebbe acceso da solo, tenendo occupato il suo file.
+    /// </summary>
+    private void KillWithService(Process child)
     {
-        for (var i = 0; i < PropsSize; i += 8) Marshal.WriteInt64(_props, i, 0);
-        Marshal.WriteInt32(_props, 0, PropsSize);   // Wnode.BufferSize
-        Marshal.WriteInt32(_props, 40, 1);          // Wnode.ClientContext: istanti dal contatore ad alta risoluzione
-        Marshal.WriteInt32(_props, 44, 0x20000);    // Wnode.Flags: WNODE_FLAG_TRACED_GUID
-        Marshal.WriteInt32(_props, 64, 0x100);      // LogFileMode: EVENT_TRACE_REAL_TIME_MODE
-        Marshal.WriteInt32(_props, 68, 1);          // FlushTimer: al più tardi ogni secondo
-        Marshal.WriteInt32(_props, 116, 120);       // LoggerNameOffset
-        return _props;
+        try
+        {
+            lock (JobGate)
+            {
+                if (_job == IntPtr.Zero)
+                {
+                    var job = CreateJobObjectW(IntPtr.Zero, null);
+                    // JOBOBJECT_EXTENDED_LIMIT_INFORMATION (144 byte): conta solo LimitFlags, a 16.
+                    var info = Marshal.AllocHGlobal(144);
+                    try
+                    {
+                        for (var i = 0; i < 144; i += 8) Marshal.WriteInt64(info, i, 0);
+                        Marshal.WriteInt32(info, 16, 0x2000); // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+                        if (job == IntPtr.Zero || !SetInformationJobObject(job, 9, info, 144)) throw new InvalidOperationException($"errore {Marshal.GetLastWin32Error()}");
+                    }
+                    finally
+                    {
+                        Marshal.FreeHGlobal(info);
+                    }
+                    // Resta aperto finché vive il servizio: è la sua chiusura a chiudere PresentMon.
+                    _job = job;
+                }
+            }
+            if (!AssignProcessToJobObject(_job, child.Handle)) throw new InvalidOperationException($"errore {Marshal.GetLastWin32Error()}");
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "FPS: PresentMon non è legato alla vita del servizio");
+        }
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
-    private delegate void EventRecordCallback(IntPtr record);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateJobObjectW(IntPtr attributes, string? name);
 
-    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int StartTraceW(out ulong handle, string name, IntPtr properties);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetInformationJobObject(IntPtr job, int infoClass, IntPtr info, int length);
 
-    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int ControlTraceW(ulong handle, string name, IntPtr properties, uint code);
-
-    [DllImport("advapi32.dll")]
-    private static extern int EnableTraceEx2(ulong handle, in Guid provider, uint code, byte level, ulong matchAny, ulong matchAll, uint timeout, IntPtr parameters);
-
-    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern ulong OpenTraceW(IntPtr logfile);
-
-    [DllImport("advapi32.dll")]
-    private static extern int ProcessTrace(ulong[] handles, uint count, IntPtr start, IntPtr end);
-
-    [DllImport("advapi32.dll")]
-    private static extern int CloseTrace(ulong handle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
 }
