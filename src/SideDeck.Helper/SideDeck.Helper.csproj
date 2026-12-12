@@ -17,7 +17,7 @@
     <Product>SideDeck</Product>
     <AssemblyTitle>SideDeck - azioni dei pulsanti</AssemblyTitle>
     <Description>Esegue sul PC le azioni dei pulsanti della dashboard SideDeck</Description>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
   </PropertyGroup>
 
   <ItemGroup>

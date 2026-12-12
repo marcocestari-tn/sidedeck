@@ -12,7 +12,7 @@
     <Product>SideDeck</Product>
     <AssemblyTitle>SideDeck</AssemblyTitle>
     <Description>Dashboard dei sensori del PC per tablet e browser</Description>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
   </PropertyGroup>
 
   <ItemGroup>

@@ -268,7 +268,7 @@ cd web; npm run build; cd ..                      # pagine -> src\SideDeck.Servi
 Remove-Item dist\stage -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish src\SideDeck.Service -c Release -r win-x64 --self-contained true -o dist\stage --nologo -v q
 dotnet publish src\SideDeck.Helper  -c Release -r win-x64 --self-contained true -o dist\stage --nologo -v q
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss /Q   # -> dist\SideDeck-Setup-1.1.0.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss /Q   # -> dist\SideDeck-Setup-1.1.1.exe
 ```
 
 - `dist\stage` va **tolta prima**: i file del sito cambiano nome a ogni versione e i vecchi resterebbero.

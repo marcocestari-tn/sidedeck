@@ -100,7 +100,7 @@ To build the setup, first put the official PawnIO installer in `third_party\pawn
 [third_party/pawnio/README.md](third_party/pawnio/README.md): it is not part of this repository), then:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.0.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.1.exe
 ```
 
 Run the setup as administrator. It installs the `SideDeck` Windows service, registers the helper that starts

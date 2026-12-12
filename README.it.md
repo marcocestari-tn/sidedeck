@@ -102,7 +102,7 @@ PawnIO (vedi [third_party/pawnio/README.md](third_party/pawnio/README.md): non f
 repository), poi:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.0.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.1.exe
 ```
 
 L'installer va eseguito come amministratore. Installa il servizio Windows `SideDeck`, registra il programma
