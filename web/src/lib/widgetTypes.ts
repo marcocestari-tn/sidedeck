@@ -137,6 +137,7 @@ export const ICONS: { name: string; label: string }[] = [
   { name: 'power', label: tr('lib.icons.power') },
   { name: 'desktop', label: tr('lib.icons.desktop') },
   { name: 'graph', label: tr('lib.icons.graph') },
+  { name: 'hdr', label: tr('lib.icons.hdr') },
   // Uno schermo con il numero di una sua pagina: per i pulsanti che cambiano pagina a un altro dispositivo.
   ...Array.from({ length: 9 }, (_, i) => ({ name: `screen${i + 1}`, label: tr('lib.icons.screen', { n: i + 1 }) })),
 ];

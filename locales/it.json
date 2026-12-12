@@ -970,6 +970,7 @@
       "power": "Accensione",
       "desktop": "Computer",
       "graph": "Grafici",
+      "hdr": "HDR",
       "screen": "Schermo, pagina {n}"
     },
     "thresholds": {

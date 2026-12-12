@@ -49,6 +49,8 @@
     // Un computer da scrivania (schermo sul suo piede, con la torre accanto) e un grafico sui suoi assi.
     desktop: `${monitor}M8.5 15v3.5M5.5 18.5h6${tower}M19.7 8.2h.1M19.2 13.8h1.1`,
     graph: 'M4 4v15a1 1 0 0 0 1 1h15M7.5 15l3.5-4.5 3 2.5 5-6.5',
+    // La scritta «HDR» nel suo riquadro, come la mostrano schermi e fotocamere (il riquadro è in «soft»).
+    hdr: 'M4.6 9v6M7.8 9v6M4.6 12h3.2M10.4 9h.8a2.3 3 0 0 1 0 6h-.8zM16.2 15V9h1.5a1.65 1.65 0 0 1 0 3.3h-1.5M17.8 12.3l1.6 2.7',
     // Per il widget del riproduttore.
     play: 'M7.5 4.5v15l12-7.5z',
     pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
@@ -78,6 +80,7 @@
   const soft: Record<string, { d: string; outline?: boolean }> = {
     desktop: { d: monitor + tower },
     graph: { d: 'M7.5 15l3.5-4.5 3 2.5 5-6.5V17H7.5z' },
+    hdr: { d: 'M3.5 4.5h17a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 1 17V7a2.5 2.5 0 0 1 2.5-2.5z', outline: true },
   };
   digits.forEach((d, i) => {
     paths[`screen${i + 1}`] = d;

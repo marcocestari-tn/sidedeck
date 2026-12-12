@@ -970,6 +970,7 @@
       "power": "Power button",
       "desktop": "Computer",
       "graph": "Charts",
+      "hdr": "HDR",
       "screen": "Screen, page {n}"
     },
     "thresholds": {
