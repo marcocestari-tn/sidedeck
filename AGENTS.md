@@ -78,6 +78,8 @@ Mappa proprietario → dashboard. Chi non ne ha una vede quella predefinita.
 Regole di `Validate`: griglia 1–48 (spazi 0–64); da 1 a 12 pagine con `id` unico; identificativi dei widget unici in tutta la dashboard; al massimo 200 widget; nessun widget fuori griglia o sovrapposto nella stessa pagina; di un pulsante l'`action` deve essere scritta esattamente come previsto, `color` è `#rrggbb` e `image` è un identificativo di immagine; di un cambio pagina `device`, se c'è, è un testo corto. `parked` (l'«appoggio»: widget messi da parte, comuni a tutte le pagine) non viene controllato; lì di un widget conta la misura, non la posizione. La griglia è la stessa per tutte le pagine. Con più di una pagina, in fondo allo schermo c'è una fascia di 20 px per i pallini.
 
 Tipi di widget: `gauge`, `value`, `list`, `clock`, `button`, `fps`, `spotify`, `volume`, `pager`, `chart`, `bars`, `net` (vedi `web/src/lib/widgetTypes.ts` e `layout.ts`).
+
+L'indicatore (`gauge`) può avere un **anello sottile** (`ring`: `sensors`, `agg`, `max`, `color`, `thresholds`): un secondo valore disegnato attorno all'arco, con lo stesso giro, e scritto sotto il numero grande nel colore dell'anello (per esempio la frequenza della memoria della scheda video). Senza fondo scala, né scritto né del tipo di sensore, l'anello resta vuoto e l'editor lo dice. Nell'editor è la sezione «Anello sottile» (flag `ring` del tipo), con la stessa finestra dei valori (`ValueDialog`, `kind="ring"`).
 Schermi di forma diversa (tablet in orizzontale, telefono in verticale):
 - **Verso dello schermo** (`orientation` nel layout: `landscape`, `portrait`, o assente = segue il dispositivo). Si sceglie in «Personalizza dashboard» (`editor/DashboardDialog.svelte`). Se c'è, lo schermo resta in quel verso, e i modi sono due (`holdOrientation` in `App.svelte`): dentro l'app Android la pagina lo dice all'app, che lo fa sempre; in un browser la pagina lo chiede con `screen.orientation.lock`, che è concesso solo a schermo intero, e i rifiuti si ignorano. L'editor disegna l'anteprima in quel verso (`layoutOps.oriented`).
 - **Vibrazione al tocco** (`haptics` nel layout: `true`, o assente = spenta). Si accende in «Personalizza dashboard», quindi dispositivo per dispositivo. La pagina della dashboard chiama `navigator.vibrate` (`lib/live.svelte.ts`: un colpo al tocco di un pulsante, due se il PC non lo esegue); dove il browser non la sa fare non succede niente.
@@ -268,7 +270,7 @@ cd web; npm run build; cd ..                      # pagine -> src\SideDeck.Servi
 Remove-Item dist\stage -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish src\SideDeck.Service -c Release -r win-x64 --self-contained true -o dist\stage --nologo -v q
 dotnet publish src\SideDeck.Helper  -c Release -r win-x64 --self-contained true -o dist\stage --nologo -v q
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss /Q   # -> dist\SideDeck-Setup-1.1.1.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss /Q   # -> dist\SideDeck-Setup-1.2.0.exe
 ```
 
 - `dist\stage` va **tolta prima**: i file del sito cambiano nome a ogni versione e i vecchi resterebbero.

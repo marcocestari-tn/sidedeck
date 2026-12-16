@@ -13,6 +13,8 @@ export type TypeInfo = {
   value?: string;
   /** Il widget ha righe «etichetta + valore»: 'rows' sono il suo contenuto (elenco), 'details' stanno sotto il suo valore, 'lines' sono le linee del suo grafico. */
   items?: 'rows' | 'details' | 'lines';
+  /** Attorno al valore può stare un anello sottile con un secondo valore: è il titolo della sua sezione nell'editor. */
+  ring?: string;
   /** Mostra un grafico nel tempo: si sceglie quanti minuti ci stanno. */
   span?: boolean;
   /** Sotto il numero può stare una barra di riempimento. */
@@ -31,7 +33,7 @@ export type TypeInfo = {
 
 /** I tipi di widget disponibili, nell'ordine in cui l'editor li propone: prima i piccoli, che in galleria stanno a due a due, poi i larghi. */
 export const TYPES: TypeInfo[] = [
-  { type: 'gauge', label: tr('type.gauge.label'), hint: tr('type.gauge.hint'), min: [2, 2], size: [3, 3], value: tr('type.gauge.value'), items: 'details' },
+  { type: 'gauge', label: tr('type.gauge.label'), hint: tr('type.gauge.hint'), min: [2, 2], size: [3, 3], value: tr('type.gauge.value'), ring: tr('type.gauge.ring'), items: 'details' },
   { type: 'value', label: tr('type.value.label'), hint: tr('type.value.hint'), min: [2, 1], size: [3, 1], value: tr('type.value.value'), items: 'details', bar: true },
   { type: 'list', label: tr('type.list.label'), hint: tr('type.list.hint'), min: [2, 2], size: [3, 2], items: 'rows' },
   { type: 'clock', label: tr('type.clock.label'), hint: tr('type.clock.hint'), min: [2, 1], size: [3, 1], untitled: true },

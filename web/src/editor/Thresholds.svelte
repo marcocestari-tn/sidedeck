@@ -19,6 +19,7 @@
     row = false,
     rest,
     now,
+    hint,
   }: {
     w: Target;
     /** Fondo scala del valore: serve solo a proporre un numero sensato per le soglie nuove. */
@@ -31,6 +32,8 @@
     rest?: string;
     /** Quanto vale adesso, nella stessa unità dei limiti: aiuta a scegliere i numeri. */
     now?: number | null;
+    /** Il suggerimento da mostrare finché non ci sono soglie, quando quello di sempre non dice la cosa giusta. */
+    hint?: string;
   } = $props();
 
   // Nel layout le soglie stanno in ordine: prima quelle "fino a", in fondo quella senza limite ("oltre").
@@ -142,7 +145,7 @@
     {/if}
     <p class="ui-hint">{tr('editor.thresholds.bellHint')}</p>
   {:else}
-    <p class="ui-hint">{row && !rest ? tr('editor.thresholds.hintNumber') : rest ? tr('editor.thresholds.hintLine') : tr('editor.thresholds.hintColour')}</p>
+    <p class="ui-hint">{hint ? hint : row && !rest ? tr('editor.thresholds.hintNumber') : rest ? tr('editor.thresholds.hintLine') : tr('editor.thresholds.hintColour')}</p>
   {/if}
 </div>
 

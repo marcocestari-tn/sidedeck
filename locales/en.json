@@ -177,6 +177,14 @@
         "operation": "Operation: {agg}",
         "missing": "Not present on this PC"
       },
+      "ring": {
+        "add": "Add a ring",
+        "hint": "A second value, on a thin ring around the arc and written under the number: for example the graphics card memory clock.",
+        "edit": "Edit the ring",
+        "remove": "Remove the ring",
+        "colour": "Ring colour",
+        "noScale": "no full scale, stays empty"
+      },
       "agg": {
         "sum": "sum",
         "avg": "average",
@@ -259,6 +267,7 @@
           "other": "Bars · {count} sensors"
         },
         "widgetLabel": "widget value",
+        "ringLabel": "ring value",
         "add": "Add a sensor",
         "choose": "Choose a sensor",
         "warnNone": "▲ Without a sensor here, the card shows no value.",
@@ -282,15 +291,21 @@
         "auto": "Automatic",
         "autoWith": "Automatic ({max})",
         "hintLine": "The value that takes the line to the top of its strip. Empty: the sensor type decides.",
+        "hintRing": "The value that fills the whole ring. Empty: the sensor type decides.",
         "hintGauge": "The value that fills the whole arc. Empty: the sensor type decides.",
         "hintBar": "The value that fills the whole bar. Empty: the sensor type decides.",
         "hintBars": "The value that fills a full bar. Empty: the sensor type decides.",
         "warnNone": "▲ This sensor type has no full scale of its own: without one, the line adapts to the values it has (the reference next to the chart shows how much).",
+        "warnRing": "▲ This sensor type has no full scale of its own: without one the ring stays empty and only the number shows.",
         "bar": "Fill bar under the number"
       },
       "lineColour": {
         "section": "Line colour",
         "clear": "The colour of its place among the lines"
+      },
+      "ringColour": {
+        "section": "Ring colour",
+        "clear": "The ring's usual colour"
       },
       "colour": {
         "section": "Colour by value",
@@ -360,6 +375,7 @@
       "bellHint": "The bell makes the widget blink while the value stays in that band.",
       "hintNumber": "The number changes colour by value: for example green up to 60, yellow up to 80, red above.",
       "hintLine": "The line changes colour by value: for example green up to 60, yellow up to 80, red above.",
+      "hintRing": "The ring and its number change colour by value: for example green up to 60, yellow up to 80, red above.",
       "hintColour": "The colour changes by value: for example green up to 60, yellow up to 80, red above."
     },
     "sensors": {
@@ -711,7 +727,8 @@
     "gauge": {
       "label": "Gauge",
       "hint": "A value on an arc, with details below",
-      "value": "Value in the centre"
+      "value": "Value in the centre",
+      "ring": "Thin ring"
     },
     "value": {
       "label": "Value",

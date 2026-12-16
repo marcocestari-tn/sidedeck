@@ -22,7 +22,8 @@ Gratuito, open source, senza account e senza cloud. Tutto resta sulla rete di ca
 **Sensori che si leggono da lontano**
 
 - Indicatori, valori, elenchi e barre per processore, scheda video, memoria, dischi, ventole e rete: ogni
-  widget mostra esattamente i sensori che scegli tu.
+  widget mostra esattamente i sensori che scegli tu. Un indicatore può avere un secondo valore su un anello
+  sottile attorno all'arco, come la frequenza della memoria della scheda video sotto il suo carico.
 - **Grafici nel tempo**, una striscia per linea, ognuna con la sua scala e i suoi riferimenti: uso,
   temperatura e frequenza dello stesso componente, uno sotto l'altro, sullo stesso tempo. Fino a un'ora di
   storico.
@@ -102,7 +103,7 @@ PawnIO (vedi [third_party/pawnio/README.md](third_party/pawnio/README.md): non f
 repository), poi:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.1.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.2.0.exe
 ```
 
 L'installer va eseguito come amministratore. Installa il servizio Windows `SideDeck`, registra il programma

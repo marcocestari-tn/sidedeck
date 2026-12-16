@@ -35,6 +35,24 @@ export type ListItem = {
   color?: string;
 };
 
+/**
+ * L'anello sottile dell'indicatore: un secondo valore, disegnato attorno all'arco principale con lo stesso giro, e
+ * scritto sotto il numero grande. Per esempio, sulla scheda video, la frequenza della memoria.
+ */
+export type Ring = {
+  /** Identificativi dei sensori dell'anello. */
+  sensors: string[];
+  agg?: Agg;
+  /** Il valore che riempie tutto l'anello. Senza, lo decide il tipo di sensore; se il tipo non ne ha uno, l'anello resta vuoto. */
+  max?: number;
+  /** Il suo colore (#rrggbb). Senza, il secondo colore di serie. */
+  color?: string;
+  /** Colore dell'anello e del suo numero in base a quanto vale. */
+  thresholds?: Threshold[];
+};
+/** Il posto tra i colori di serie da cui l'anello prende il suo, quando non ne ha uno scritto (vedi lineColor). */
+export const RING_PLACE = 1;
+
 /** Quante linee può avere un grafico: di più non si distinguono. */
 export const MAX_LINES = 4;
 /** I minuti che un grafico mostra quando non ne ha di suoi. */
@@ -85,6 +103,8 @@ export type WidgetDef = {
   cells?: boolean;
   /** Icona accanto al titolo (vedi widgets/Icon.svelte). */
   icon?: string;
+  /** Indicatore: l'anello sottile attorno all'arco, con un secondo valore (vedi Ring). */
+  ring?: Ring;
   /** Per indicatore e valore con più sensori: come ridurli a un numero. */
   agg?: Agg;
   /** Per "value": mostra una barra di riempimento sotto il numero. */

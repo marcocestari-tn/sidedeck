@@ -1,8 +1,8 @@
 <script lang="ts">
   import { tr } from '../lib/i18n';
   import { live, maxMinutes } from '../lib/live.svelte';
-  import { DEFAULT_AGG, DEFAULT_MINUTES, MAX_LINES, indexOf, type Agg, type Layout, type ListItem, type WidgetDef } from '../lib/layout';
-  import { fmt, rawText, rawUnit, typeLabel } from '../lib/format';
+  import { DEFAULT_AGG, DEFAULT_MINUTES, MAX_LINES, RING_PLACE, indexOf, type Agg, type Layout, type ListItem, type WidgetDef } from '../lib/layout';
+  import { fmt, naturalMax, rawText, rawUnit, typeLabel } from '../lib/format';
   import { inline, read, rowsFor } from '../lib/rows';
   import { colorFor, lineColor, sorted } from '../lib/thresholds';
   import ValueDialog from './ValueDialog.svelte';
@@ -102,6 +102,7 @@
   $effect(() => {
     void selectedId;
     valueOpen = false;
+    ringOpen = false;
     actionOpen = false;
     editing = null;
   });
@@ -158,6 +159,48 @@
       options: options.join(' · '),
     };
   });
+
+  // L'anello sottile dell'indicatore: come il valore, qui il riassunto e con la matita la finestra.
+  let ringOpen = $state(false);
+  const ringRow = $derived.by(() => {
+    const ring = selected?.ring;
+    if (!ring) return null;
+    const ids = ring.sensors ?? [];
+    const first = live.sensors[indexOf(ids[0], live.sensors)];
+    const now = read(ids, ring.agg, live.sensors, live.values);
+    const unit = rawUnit(now.type);
+    const parts: string[] = [];
+    if (!ids.length) parts.push(tr('editor.inspector.value.nothingShown'));
+    else if (ids.length > 1) parts.push(tr('editor.inspector.value.operation', { agg: AGG_LABEL[ring.agg ?? DEFAULT_AGG] }));
+    else parts.push(first ? `${first.hw} · ${typeLabel(first.type)}` : tr('editor.inspector.value.missing'));
+    if (ring.max !== undefined) parts.push(tr('editor.inspector.summary.scale', { value: `${rawText(ring.max)}${unit ? ` ${unit}` : ''}` }));
+    // Senza fondo scala, né scritto né del tipo di sensore, l'anello resta vuoto: lo si dice già qui.
+    const noScale = !!now.type && ring.max === undefined && naturalMax(now.type) === null;
+    if (noScale) parts.push(tr('editor.inspector.ring.noScale'));
+    return {
+      name: !ids.length ? tr('editor.inspector.value.noSensor') : ids.length > 1 ? tr('editor.inspector.value.sensors', { count: ids.length }) : (first?.name ?? ids[0]),
+      sub: parts.join(' · '),
+      missingSensor: ids.length === 1 && !first,
+      warn: !ids.length || (ids.length === 1 && !first) || noScale,
+      value: ids.length ? fmt(now.value, now.type) : null,
+      dim: now.value === null,
+      // Sulla card il numero dell'anello ha il colore dell'anello.
+      color: colorFor(now.value, ring.thresholds) ?? lineColor(ring.color, RING_PLACE),
+    };
+  });
+
+  function addRing() {
+    if (!selected) return;
+    selected.ring = { sensors: [] };
+    // Un anello nuovo è vuoto: si apre subito la finestra per scegliergli un sensore.
+    ringOpen = true;
+  }
+
+  function removeRing() {
+    if (!selected) return;
+    delete selected.ring;
+    ringOpen = false;
+  }
 
   /** Il «Cambio pagina» punta a un altro dispositivo: il nome sul widget lo segue, finché non se ne scrive uno a mano. */
   function aim(device: string) {
@@ -307,6 +350,35 @@
         </Section>
       {/if}
 
+      {#if info.ring}
+        <!-- L'anello sottile attorno all'arco: facoltativo. Qui il riassunto, con la matita la finestra. -->
+        <Section title={info.ring}>
+          {#if ringRow && selected.ring}
+            <Rows>
+              <Row
+                name={ringRow.name}
+                sub={ringRow.sub}
+                mono={ringRow.missingSensor}
+                warn={ringRow.warn}
+                value={ringRow.value}
+                color={ringRow.color}
+                dim={ringRow.dim}
+                bands={sorted(selected.ring.thresholds).length ? sorted(selected.ring.thresholds) : [{ color: lineColor(selected.ring.color, RING_PLACE) }]}
+                bandsTitle={sorted(selected.ring.thresholds).length ? undefined : tr('editor.inspector.ring.colour')}
+                onmain={() => (ringOpen = true)}
+                mainTitle={tr('common.edit')}
+                onremove={removeRing}
+                removeLabel={tr('editor.inspector.ring.remove')}
+                action={{ icon: 'pencil', label: tr('editor.inspector.ring.edit'), onclick: () => (ringOpen = true) }}
+              />
+            </Rows>
+          {:else}
+            <Button variant="dashed" icon="plus" wide onclick={addRing}>{tr('editor.inspector.ring.add')}</Button>
+            <p class="ui-hint">{tr('editor.inspector.ring.hint')}</p>
+          {/if}
+        </Section>
+      {/if}
+
       {#if selected.type === 'net'}
         <Section title={tr('editor.inspector.net.download')}>
           <SensorList
@@ -415,6 +487,9 @@
     {/if}
     {#if actionOpen && actionRow}
       <ActionDialog w={selected} {doc} {pageId} {helper} onclose={() => (actionOpen = false)} />
+    {/if}
+    {#if ringOpen && selected.ring}
+      <ValueDialog target={selected.ring} kind="ring" title={info.ring ?? ''} onclose={() => (ringOpen = false)} onremove={removeRing} />
     {/if}
     {#if valueOpen && valueRow}
       <ValueDialog target={selected} kind="widget" title={info.value ?? ''} onclose={() => (valueOpen = false)} />

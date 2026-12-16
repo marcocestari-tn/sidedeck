@@ -22,7 +22,8 @@ Free, open source, no account, no cloud. Everything stays on your home network.
 **Sensors you can read from across the room**
 
 - Gauges, values, lists and bars for processor, graphics card, memory, disks, fans and network: every widget
-  shows exactly the sensors you pick.
+  shows exactly the sensors you pick. A gauge can carry a second value on a thin ring around its arc, such as
+  the graphics card memory clock under its load.
 - **Charts over time**, one strip per line, each with its own scale and its own reference marks: usage,
   temperature and clock of the same component, one under the other, on the same time axis. Up to an hour of
   history.
@@ -100,7 +101,7 @@ To build the setup, first put the official PawnIO installer in `third_party\pawn
 [third_party/pawnio/README.md](third_party/pawnio/README.md): it is not part of this repository), then:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.1.1.exe
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" tools\installer\SideDeck.iss   # -> dist\SideDeck-Setup-1.2.0.exe
 ```
 
 Run the setup as administrator. It installs the `SideDeck` Windows service, registers the helper that starts

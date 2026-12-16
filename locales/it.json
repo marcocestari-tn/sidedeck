@@ -177,6 +177,14 @@
         "operation": "Operazione: {agg}",
         "missing": "Non presente su questo PC"
       },
+      "ring": {
+        "add": "Aggiungi un anello",
+        "hint": "Un secondo valore, su un anello sottile attorno all'arco e scritto sotto il numero: per esempio la frequenza della memoria della scheda video.",
+        "edit": "Modifica l'anello",
+        "remove": "Togli l'anello",
+        "colour": "Colore dell'anello",
+        "noScale": "senza fondo scala, resta vuoto"
+      },
       "agg": {
         "sum": "somma",
         "avg": "media",
@@ -259,6 +267,7 @@
           "other": "Barre · {count} sensori"
         },
         "widgetLabel": "valore del widget",
+        "ringLabel": "valore dell'anello",
         "add": "Aggiungi un sensore",
         "choose": "Scegli un sensore",
         "warnNone": "▲ Senza un sensore qui sulla card non si vede nessun valore.",
@@ -282,15 +291,21 @@
         "auto": "Automatico",
         "autoWith": "Automatico ({max})",
         "hintLine": "Il valore che porta la linea in cima alla sua striscia. Vuoto: lo decide il tipo di sensore.",
+        "hintRing": "Il valore che riempie tutto l'anello. Vuoto: lo decide il tipo di sensore.",
         "hintGauge": "Il valore che riempie tutto l'arco. Vuoto: lo decide il tipo di sensore.",
         "hintBar": "Il valore che riempie tutta la barra. Vuoto: lo decide il tipo di sensore.",
         "hintBars": "Il valore che riempie una barra intera. Vuoto: lo decide il tipo di sensore.",
         "warnNone": "▲ Questo tipo di sensore non ha un fondo scala suo: senza, la linea si adatta ai valori che ha (il riferimento accanto al grafico dice quanto).",
+        "warnRing": "▲ Questo tipo di sensore non ha un fondo scala suo: senza, l'anello resta vuoto e si legge solo il numero.",
         "bar": "Barra di riempimento sotto il numero"
       },
       "lineColour": {
         "section": "Colore della linea",
         "clear": "Il colore del suo posto tra le linee"
+      },
+      "ringColour": {
+        "section": "Colore dell'anello",
+        "clear": "Il colore di sempre dell'anello"
       },
       "colour": {
         "section": "Colore in base al valore",
@@ -360,6 +375,7 @@
       "bellHint": "La campanella fa lampeggiare il widget finché il valore resta in quella fascia.",
       "hintNumber": "Il numero cambia colore in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.",
       "hintLine": "La linea cambia colore in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.",
+      "hintRing": "L'anello e il suo numero cambiano colore in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre.",
       "hintColour": "Il colore cambia in base al valore: per esempio verde fino a 60, giallo fino a 80, rosso oltre."
     },
     "sensors": {
@@ -711,7 +727,8 @@
     "gauge": {
       "label": "Indicatore circolare",
       "hint": "Un valore su un arco, con dettagli sotto",
-      "value": "Valore al centro"
+      "value": "Valore al centro",
+      "ring": "Anello sottile"
     },
     "value": {
       "label": "Valore",

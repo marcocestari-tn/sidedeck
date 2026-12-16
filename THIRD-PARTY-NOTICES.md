@@ -1,7 +1,7 @@
 # Third-party notices
 
 SideDeck itself is released under the MIT License (see `LICENSE`). It uses the components below, each under
-its own license. Versions are the ones SideDeck 1.1.1 is built with. The same list, in the form shipped with
+its own license. Versions are the ones SideDeck 1.2.0 is built with. The same list, in the form shipped with
 the setup, is in `third_party/CREDITS.txt`.
 
 ## Shipped with the program

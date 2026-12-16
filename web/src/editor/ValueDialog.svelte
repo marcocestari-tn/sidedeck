@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tr } from '../lib/i18n';
   import { live } from '../lib/live.svelte';
-  import type { ListItem, WidgetDef } from '../lib/layout';
+  import { RING_PLACE, type ListItem, type Ring, type WidgetDef } from '../lib/layout';
   import { colorFor, lineColor, validColor } from '../lib/thresholds';
   import { setSensors } from '../lib/layoutOps';
   import { fmt, naturalMax, rawUnit } from '../lib/format';
@@ -23,7 +23,8 @@
   //  - il valore del widget (al centro dell'indicatore, del widget Valore, del grafico, delle barre):
   //    sensori, fondo scala e colori;
   //  - una riga (dettaglio sotto l'indicatore, riga di un elenco): etichetta, sensori, totale e colori;
-  //  - una linea di un grafico: etichetta, sensori, fondo scala e colori.
+  //  - una linea di un grafico: etichetta, sensori, fondo scala e colori;
+  //  - l'anello sottile dell'indicatore: sensori, fondo scala e colori.
   // Nel pannello resta il riassunto. Ogni modifica vale subito, come nel resto dell'editor.
 
   let {
@@ -34,27 +35,29 @@
     onremove,
     place = 0,
   }: {
-    target: WidgetDef | ListItem;
-    /** widget: il valore del widget; detail: dettaglio sotto l'indicatore; listrow: riga di un elenco; line: una linea di un grafico. */
-    kind: 'widget' | 'detail' | 'listrow' | 'line';
+    target: WidgetDef | ListItem | Ring;
+    /** widget: il valore del widget; detail: dettaglio sotto l'indicatore; listrow: riga di un elenco; line: una linea di un grafico; ring: l'anello dell'indicatore. */
+    kind: 'widget' | 'detail' | 'listrow' | 'line' | 'ring';
     title: string;
     onclose: () => void;
-    /** Solo per le righe: toglie la riga. */
+    /** Per le righe e per l'anello: lo toglie. */
     onremove?: () => void;
     /** Solo per le linee: il posto tra le linee del grafico, che decide il colore di chi non ne ha uno suo. */
     place?: number;
   } = $props();
 
   const widget = $derived(kind === 'widget' ? (target as WidgetDef) : null);
-  const item = $derived(kind === 'widget' ? null : (target as ListItem));
+  const item = $derived(kind === 'widget' || kind === 'ring' ? null : (target as ListItem));
+  /** L'anello sottile dell'indicatore: come una linea ha fondo scala e colore, ma niente etichetta (si legge sotto il numero). */
+  const ring = $derived(kind === 'ring' ? (target as Ring) : null);
   const bars = $derived(widget?.type === 'bars');
   /** Una linea di grafico: ha un fondo scala e un colore; con più sensori è il loro massimo, la loro somma o la loro media. */
   const line = $derived(kind === 'line');
-  /** Chi porta il fondo scala: il widget, oppure una linea. */
-  const scaled = $derived(widget ?? (line ? item : null));
+  /** Chi porta il fondo scala: il widget, una linea o l'anello. */
+  const scaled = $derived(widget ?? (line ? item : ring));
   /** Il colore che la linea ha quando le soglie non ne danno un altro, scritto per esteso (#rrggbb). */
   const ownColor = $derived.by(() => {
-    const paint = lineColor(item?.color, place);
+    const paint = ring ? lineColor(ring.color, RING_PLACE) : lineColor(item?.color, place);
     return paint.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(paint.slice(4, -1)).trim() : paint;
   });
   /** Il tipo di widget può avere la barra di riempimento sotto il numero. */
@@ -78,6 +81,8 @@
       return { label: r.label || tr('editor.value.noLabel'), parts: r.parts, missing: r.missing, color: r.color, swatch: null as string | null };
     }
     const shown = fmt(raw.value, raw.type);
+    // Dell'anello il numero ha il colore dell'anello: è così che sulla card si capisce di chi è.
+    if (ring) return { label: title, parts: [shown], missing: raw.value === null, color: colorFor(raw.value, ring.thresholds) ?? ownColor, swatch: null as string | null };
     const color = colorFor(raw.value, widget!.thresholds);
     return {
       label: bars ? tr('editor.value.highestBar') : widget!.title || title,
@@ -161,7 +166,7 @@
       {withAgg}
       withEach={!!item && !line}
       agg={target.agg}
-      label={item ? item.label : tr('editor.value.sensors.widgetLabel')}
+      label={item ? item.label : ring ? tr('editor.value.sensors.ringLabel') : tr('editor.value.sensors.widgetLabel')}
       empty={bars ? tr('editor.value.sensors.add') : tr('editor.value.sensors.choose')}
       onchange={(ids, agg) => setSensors(target, ids, agg)}
     />
@@ -215,12 +220,14 @@
       <p class="ui-hint">
         {#if line}
           {tr('editor.value.scale.hintLine')}
+        {:else if ring}
+          {tr('editor.value.scale.hintRing')}
         {:else}
           {widget?.type === 'gauge' ? tr('editor.value.scale.hintGauge') : withBar ? tr('editor.value.scale.hintBar') : tr('editor.value.scale.hintBars')}
         {/if}
       </p>
-      {#if line && scaled.max === undefined && autoMax === null && raw.type}
-        <p class="ui-hint warn">{tr('editor.value.scale.warnNone')}</p>
+      {#if (line || ring) && scaled.max === undefined && autoMax === null && raw.type}
+        <p class="ui-hint warn">{ring ? tr('editor.value.scale.warnRing') : tr('editor.value.scale.warnNone')}</p>
       {/if}
       {#if withBar}
         <Check checked={widget?.bar === true} onchange={setBar}>{tr('editor.value.scale.bar')}</Check>
@@ -228,19 +235,20 @@
     </Section>
   {/if}
 
-  {#if line && item}
-    <Section title={tr('editor.value.lineColour.section')}>
+  {#if (line && item) || ring}
+    {@const own = (item ?? ring)!}
+    <Section title={ring ? tr('editor.value.ringColour.section') : tr('editor.value.lineColour.section')}>
       <Swatches
-        value={item.color}
-        onpick={(color) => validColor(color) && (item.color = color.toLowerCase())}
-        onclear={() => delete item.color}
-        clearLabel={tr('editor.value.lineColour.clear')}
+        value={own.color}
+        onpick={(color) => validColor(color) && (own.color = color.toLowerCase())}
+        onclear={() => delete own.color}
+        clearLabel={ring ? tr('editor.value.ringColour.clear') : tr('editor.value.lineColour.clear')}
       />
     </Section>
   {/if}
 
   <Section title={tr('editor.value.colour.section')}>
-    <Thresholds w={target} {scaleMax} {unit} row={!!item} rest={line ? ownColor : undefined} now={raw.value} />
+    <Thresholds w={target} {scaleMax} {unit} row={!!item || !!ring} rest={line || ring ? ownColor : undefined} now={raw.value} hint={ring ? tr('editor.thresholds.hintRing') : undefined} />
     {#if listed}
       <p class="ui-hint">{tr('editor.value.colour.hintEach')}</p>
     {/if}

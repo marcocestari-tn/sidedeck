@@ -6,7 +6,7 @@
 ; Compilazione: ISCC.exe tools\installer\SideDeck.iss  ->  dist\SideDeck-Setup-<versione>.exe
 
 #define AppName "SideDeck"
-#define AppVersion "1.1.1"
+#define AppVersion "1.2.0"
 #define ServiceName "SideDeck"
 #define RuleName "SideDeck"
 #define Port "8750"
